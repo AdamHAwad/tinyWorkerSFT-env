@@ -1,0 +1,31 @@
+ref: playtest_plan
+title: Saltwind External Playtest Plan
+parent: "@folder:saltwind_qa"
+shared_drive: "@shared_drive:studio_drive"
+owner: siti@kopicatgames.sg
+created_time: "2028-08-07T11:00:00+08:00"
+modified_time: "2028-08-15T16:30:00+08:00"
+body:
+  - heading: 1
+    text: "Saltwind External Playtest Plan"
+  - runs:
+      - text: "When: "
+        bold: true
+      - text: "Saturday 19 August 2028, 2:10 PM to 5:10 PM, in the studio playtest room."
+  - "Testers play the Prologue demo build on Arcta dev kits. Each tester gets a S$20 food court voucher."
+  - heading: 2
+    text: "Slots"
+  - table:
+      - ["Slot", "Time", "Testers"]
+      - ["A", "2:10 PM to 3:25 PM", "7"]
+      - ["B", "3:55 PM to 5:10 PM", "7"]
+  - heading: 2
+    text: "On the day"
+  - bullet: true
+    text: "Every tester signs a consent form before play starts."
+  - bullet: true
+    text: "Siti runs the room. Daniel takes notes on where people get stuck."
+  - runs:
+      - text: "Sign-up list: "
+      - text: "Playtest Signups 19 Aug"
+        link: "{{url:file:playtest_signups}}"

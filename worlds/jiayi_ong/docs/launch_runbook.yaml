@@ -1,0 +1,46 @@
+ref: launch_runbook
+title: Saltwind Launch Runbook
+parent: "@folder:saltwind_production"
+shared_drive: "@shared_drive:studio_drive"
+owner: jiayi@kopicatgames.sg
+created_time: "2028-06-05T10:00:00+08:00"
+modified_time: "2028-08-11T17:20:00+08:00"
+permissions:
+  - role: organizer
+    type: user
+    email: jiayi@kopicatgames.sg
+  - role: writer
+    type: user
+    email: darren@kopicatgames.sg
+  - role: writer
+    type: user
+    email: arjun@kopicatgames.sg
+  - role: reader
+    type: user
+    email: nurul@kopicatgames.sg
+tabs:
+  - ref: main
+    title: Runbook
+    body:
+      - heading: 1
+        text: "Saltwind Launch Runbook"
+      - "Owner: Jiayi Ong. Last reviewed with Darren and Arjun on 11 August 2028."
+      - heading: 2
+        text: "Certification"
+      - "The certification build is 0.9.4. It is submitted to Arcta on Monday 21 August 2028."
+      - bullet: true
+        text: "Arcta's review takes up to 5 business days."
+      - bullet: true
+        text: "If the build fails, the resubmission window opens on Monday 4 September."
+      - heading: 2
+        text: "Day-one patch"
+      - "The day-one patch is locked on Friday 1 September 2028. After the lock, only fixes signed off by Siti go in."
+      - bullet: true
+        text: "The patch must stay under 500 MB."
+      - heading: 2
+        text: "Store page"
+      - "Store page copy and screenshots go live on Thursday 14 September, four weeks before launch."
+      - heading: 2
+        text: "Launch day"
+      - "Saltwind launches on Thursday 12 October 2028 at 10:00 Singapore time, on Lumo Store and on Arcta."
+      - "Jiayi runs the launch call. Nurul posts the announcement. Arjun watches crash reports for the first six hours."

@@ -1,0 +1,87 @@
+directory:
+  - ref: jiayi_ong
+    name: Jiayi Ong
+    email: jiayi@kopicatgames.sg
+    is_self: true
+    department: Production
+    role: Producer
+    phone: "+65 6555 0131"
+  - ref: darren_teo
+    name: Darren Teo
+    email: darren@kopicatgames.sg
+    department: Management
+    role: Studio Director
+    phone: "+65 6555 0130"
+  - ref: arjun_menon
+    name: Arjun Menon
+    email: arjun@kopicatgames.sg
+    department: Engineering
+    role: Lead Programmer
+    phone: "+65 6555 0134"
+  - ref: daniel_koh
+    name: Daniel Koh
+    email: daniel@kopicatgames.sg
+    department: Engineering
+    role: Gameplay Programmer
+  - ref: siti_rahim
+    name: Siti Rahim
+    email: siti@kopicatgames.sg
+    department: QA
+    role: QA Lead
+    phone: "+65 6555 0137"
+  - ref: hui_min_chua
+    name: Hui Min Chua
+    email: huimin@kopicatgames.sg
+    department: Art
+    role: Art Director
+  - ref: nurul_aziz
+    name: Nurul Aziz
+    email: nurul@kopicatgames.sg
+    department: Marketing
+    role: Marketing Lead
+    phone: "+65 6555 0139"
+
+chat_apps:
+  - ref: build_bot
+    name: Build Bot
+    email: buildbot@kopicatgames.sg
+
+contacts:
+  - ref: haruki_tanabe
+    name: Haruki Tanabe
+    email: haruki.tanabe@brightreefpublishing.com
+    role: Producer, Brightreef Publishing
+    phone: "+81 3 5555 0162"
+  - ref: devika_schmidt
+    name: Devika Schmidt
+    email: devika.schmidt@arcta-partners.com
+    role: Release Manager, Arcta Partner Relations
+  - ref: isabel_fernandez
+    name: Isabel Fernandez
+    email: isabel@isabelfernandezmusic.com
+    role: Composer (contract)
+    phone: "+65 9555 0148"
+  - ref: farid_osman
+    name: Farid Osman
+    email: farid@faridosmanart.com
+    role: Concept Artist (contract)
+  - ref: grace_yeo
+    name: Grace Yeo
+    email: grace.yeo@lingualoop.asia
+    role: Localisation Project Manager, Lingua Loop
+    phone: "+65 6555 0175"
+
+external:
+  - ref: daniel_khoo
+    name: Daniel Khoo
+    email: daniel.khoo@gamedeckasia.com
+    role: Staff Writer, GameDeck Asia
+
+colleague_busy:
+  arjun_menon:
+    - summary: Engine upgrade pairing with Daniel
+      start: "2028-08-17T14:00:00+08:00"
+      end: "2028-08-17T17:00:00+08:00"
+  siti_rahim:
+    - start: "2028-08-18T09:30:00+08:00"
+      end: "2028-08-18T12:00:00+08:00"

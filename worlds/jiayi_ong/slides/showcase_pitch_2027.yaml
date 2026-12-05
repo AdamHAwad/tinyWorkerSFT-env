@@ -1,0 +1,18 @@
+ref: showcase_pitch_2027
+title: Saltwind Showcase Pitch (2027 archive)
+parent: "@folder:old_versions"
+shared_drive: "@shared_drive:studio_drive"
+owner: nurul@kopicatgames.sg
+created_time: "2027-09-04T10:00:00+08:00"
+modified_time: "2028-08-15T10:05:00+08:00"
+description: The deck used at the 2027 showcase, kept as it was presented. Renamed and filed here on 15 August.
+slides:
+  - ref: cover_2027
+    title: "Saltwind"
+    subtitle: "Showcase pitch 2027 | Kopi Cat Games"
+    speaker_notes: "Two minute slot."
+  - ref: demo_2027
+    title: "Coming next year: the First Voyage demo"
+    body:
+      - "First Voyage will cover the opening chapter"
+    speaker_notes: "No date for First Voyage yet. Do not promise one."

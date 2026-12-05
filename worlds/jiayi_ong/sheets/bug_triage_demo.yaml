@@ -1,0 +1,19 @@
+ref: bug_triage_demo
+title: Saltwind Prologue Demo Bug Triage
+parent: "@folder:saltwind_qa"
+shared_drive: "@shared_drive:studio_drive"
+owner: siti@kopicatgames.sg
+created_time: "2028-07-24T09:30:00+08:00"
+modified_time: "2028-08-16T08:55:00+08:00"
+description: Bugs found in the Prologue demo build only. The full game is tracked in Saltwind Bug Triage.
+tabs:
+  - ref: summary
+    title: Summary
+    frozen_row_count: 1
+    rows:
+      - ["Severity", "Open", "Fixed this week", "Logged in total"]
+      - ["Blocker", 0, 1, 6]
+      - ["Critical", 2, 3, 14]
+      - ["Major", 8, 5, 37]
+      - ["Minor", 13, 2, 49]
+      - ["Total", "=SUM(B2:B5)", "=SUM(C2:C5)", "=SUM(D2:D5)"]

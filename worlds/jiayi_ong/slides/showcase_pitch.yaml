@@ -1,0 +1,47 @@
+ref: showcase_pitch
+title: Saltwind Showcase Pitch
+parent: "@folder:saltwind_marketing"
+shared_drive: "@shared_drive:studio_drive"
+owner: nurul@kopicatgames.sg
+created_time: "2028-07-18T10:00:00+08:00"
+modified_time: "2028-08-08T16:45:00+08:00"
+permissions:
+  - role: organizer
+    type: user
+    email: nurul@kopicatgames.sg
+  - role: writer
+    type: user
+    email: jiayi@kopicatgames.sg
+  - role: reader
+    type: user
+    email: haruki.tanabe@brightreefpublishing.com
+slides:
+  - ref: cover
+    title: "Saltwind"
+    subtitle: "Showcase pitch | Kopi Cat Games"
+    body:
+      - "A hand-drawn sailing adventure"
+      - "Launching 12 October 2028 on Lumo Store and Arcta"
+    speaker_notes: "Open with the 30 second port clip before saying anything."
+  - ref: demo
+    title: "Play the demo: First Voyage"
+    body:
+      - "First Voyage is a 40 minute slice of the opening chapter"
+      - "Free on Lumo Store from 28 August"
+    speaker_notes: "Mention that First Voyage saves carry over to the full game."
+  - ref: timeline
+    title: "Where we are"
+    elements:
+      - ref: timeline_table
+        table:
+          - ["Milestone", "Date"]
+          - ["Certification submitted", "21 August"]
+          - ["First Voyage demo live", "28 August"]
+          - ["Launch", "12 October"]
+    speaker_notes: "Keep this slide short."
+  - ref: ask
+    title: "What we are asking for"
+    body:
+      - "A featured slot in the October showcase"
+      - "Contact: {{name:nurul_aziz}}, {{email:nurul_aziz}}"
+    speaker_notes: "Close on the launch date."

@@ -1,0 +1,106 @@
+spaces:
+  - ref: build_release
+    display_name: Build and Release
+    space_type: SPACE
+    description: Nightly builds, certification candidates, and release blockers.
+    create_time: "2027-11-02T10:00:00+08:00"
+    last_read_time: "2028-08-15T18:00:00+08:00"
+    memberships:
+      - person: "@person:jiayi_ong"
+        role: ROLE_MANAGER
+      - person: "@person:arjun_menon"
+      - person: "@person:daniel_koh"
+      - person: "@person:siti_rahim"
+      - person: "@person:build_bot"
+    threads:
+      - ref: capture_pc
+        messages:
+          - ref: capture_pc_m1
+            sender: daniel@kopicatgames.sg
+            text: "Heads up: the capture PC is tied up with the engine upgrade tests until Monday evening."
+            create_time: "2028-08-15T11:20:00+08:00"
+            reactions:
+              - emoji: "👍"
+                email: jiayi@kopicatgames.sg
+      - ref: cert_candidate
+        messages:
+          - ref: cert_candidate_m1
+            sender: arjun@kopicatgames.sg
+            text: "Certification candidate 0.9.4 is cut. The nightly should be green by 9."
+            create_time: "2028-08-15T16:05:00+08:00"
+          - ref: cert_candidate_m2
+            sender: "@person:build_bot"
+            text: "Nightly build 0.9.4 (2281) passed. 412 tests, 0 failures."
+            create_time: "2028-08-15T21:02:00+08:00"
+          - ref: cert_candidate_m3
+            sender: siti@kopicatgames.sg
+            text: "Smoke test on 0.9.4 is clean on PC. Starting on the Arcta kit now."
+            create_time: "2028-08-16T08:40:00+08:00"
+      - ref: bug_count_ask
+        messages:
+          - ref: bug_count_ask_m1
+            sender: arjun@kopicatgames.sg
+            text: "Jiayi, can you post the total open bug count from Siti's triage sheet in here before standup? I need it for the certification risk note."
+            create_time: "2028-08-16T09:05:00+08:00"
+
+  - ref: release_marketing
+    display_name: Release Marketing
+    space_type: SPACE
+    description: Store page, trailer, demo, and showcase prep.
+    create_time: "2028-02-19T15:00:00+08:00"
+    last_read_time: "2028-08-15T15:30:00+08:00"
+    memberships:
+      - "@person:jiayi_ong"
+      - "@person:nurul_aziz"
+      - "@person:hui_min_chua"
+      - "@person:darren_teo"
+    threads:
+      - ref: demo_rename
+        messages:
+          - ref: demo_rename_m1
+            sender: nurul@kopicatgames.sg
+            text: "Reminder: the demo is called Prologue from today. Please stop using First Voyage in anything people outside the studio will see."
+            create_time: "2028-08-14T10:12:00+08:00"
+          - ref: demo_rename_m2
+            sender: huimin@kopicatgames.sg
+            text: "Key art lockup is updated. The showcase pitch deck still has the old name."
+            create_time: "2028-08-14T10:30:00+08:00"
+          - ref: demo_rename_m3
+            text: "I will fix the deck this week."
+            create_time: "2028-08-14T10:41:00+08:00"
+      - ref: store_page
+        messages:
+          - ref: store_page_m1
+            sender: nurul@kopicatgames.sg
+            text: "Store page copy v4 is in the Marketing folder. Screenshots still to come."
+            create_time: "2028-08-15T15:00:00+08:00"
+          - ref: store_page_m2
+            sender: darren@kopicatgames.sg
+            text: "Reads well. Keep the cost off the page until Brightreef confirms it."
+            create_time: "2028-08-15T15:22:00+08:00"
+      - ref: trailer_music
+        messages:
+          - ref: trailer_music_m1
+            sender: nurul@kopicatgames.sg
+            text: "Isabel's trailer cue is cleared for the store page and for the showcase stream."
+            create_time: "2028-08-16T09:12:00+08:00"
+
+dms:
+  - ref: dm_arjun
+    memberships:
+      - "@person:jiayi_ong"
+      - "@person:arjun_menon"
+    create_time: "2027-06-14T09:20:00+08:00"
+    last_read_time: "2028-08-15T09:00:00+08:00"
+    messages:
+      - ref: dm_arjun_m1
+        sender: arjun@kopicatgames.sg
+        text: "Can you run standup on Monday? I have the dentist at 10."
+        create_time: "2028-08-11T17:40:00+08:00"
+      - ref: dm_arjun_m2
+        text: "Sure, no problem."
+        create_time: "2028-08-11T17:44:00+08:00"
+      - ref: dm_arjun_m3
+        sender: arjun@kopicatgames.sg
+        text: "Thanks for covering."
+        create_time: "2028-08-14T11:02:00+08:00"

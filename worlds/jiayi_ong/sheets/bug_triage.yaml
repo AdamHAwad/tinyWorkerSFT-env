@@ -1,0 +1,26 @@
+ref: bug_triage
+title: Saltwind Bug Triage
+parent: "@folder:saltwind_qa"
+shared_drive: "@shared_drive:studio_drive"
+owner: siti@kopicatgames.sg
+created_time: "2028-05-02T09:30:00+08:00"
+modified_time: "2028-08-15T18:10:00+08:00"
+tabs:
+  - ref: summary
+    title: Summary
+    frozen_row_count: 1
+    rows:
+      - ["Severity", "Open", "Fixed this week", "Logged in total"]
+      - ["Blocker", 3, 5, 41]
+      - ["Critical", 12, 9, 96]
+      - ["Major", 47, 11, 210]
+      - ["Minor", 72, 4, 318]
+      - ["Total", "=SUM(B2:B5)", "=SUM(C2:C5)", "=SUM(D2:D5)"]
+  - ref: blockers
+    title: Blockers
+    frozen_row_count: 1
+    rows:
+      - ["ID", "Title", "Owner", "Status"]
+      - ["SW-1412", "Save file corrupts when quitting during autosave", "Arjun", "In progress"]
+      - ["SW-1437", "Port cutscene freezes on the Arcta controller", "Daniel", "In progress"]
+      - ["SW-1440", "Crash when switching to Japanese in the middle of a voyage", "Daniel", "Open"]

@@ -1,0 +1,88 @@
+shared_drives:
+  - ref: studio_drive
+    name: Kopi Cat Studio Drive
+    creator: darren@kopicatgames.sg
+    create_time: "2026-03-02T10:00:00+08:00"
+    restrictions:
+      domainUsersOnly: false
+      driveMembersOnly: false
+
+folders:
+  - ref: saltwind_production
+    title: Saltwind Production
+    shared_drive: "@shared_drive:studio_drive"
+    owner: jiayi@kopicatgames.sg
+    created_time: "2026-03-02T10:20:00+08:00"
+  - ref: saltwind_qa
+    title: Saltwind QA
+    shared_drive: "@shared_drive:studio_drive"
+    owner: siti@kopicatgames.sg
+    created_time: "2026-06-15T09:00:00+08:00"
+  - ref: saltwind_marketing
+    title: Saltwind Marketing
+    shared_drive: "@shared_drive:studio_drive"
+    owner: nurul@kopicatgames.sg
+    created_time: "2027-01-11T14:30:00+08:00"
+  - ref: old_versions
+    title: Old Versions
+    parent: "@folder:saltwind_marketing"
+    shared_drive: "@shared_drive:studio_drive"
+    owner: nurul@kopicatgames.sg
+    created_time: "2027-12-01T11:00:00+08:00"
+
+files:
+  - ref: cert_requirements
+    title: Arcta Certification Requirements Summary.txt
+    mime_type: text/plain
+    parent: "@folder:saltwind_production"
+    shared_drive: "@shared_drive:studio_drive"
+    owner: arjun@kopicatgames.sg
+    created_time: "2028-07-20T16:00:00+08:00"
+    modified_time: "2028-08-09T15:10:00+08:00"
+    content: |
+      Arcta certification requirements, summarised from Devika Schmidt's checklist.
+
+      1. Build size on disc must be under 8 GB.
+      2. The game must resume from suspend in under 5 seconds.
+      3. Save data must survive a power cut during autosave.
+      4. All text must fit the screen in every shipped language.
+      5. The age rating certificate must be on file before the build is reviewed.
+    comments:
+      - ref: suspend_question
+        content: "Is the 5 second resume limit measured from the home screen or from the button press?"
+        author_email: daniel@kopicatgames.sg
+        created_time: "2028-08-10T10:05:00+08:00"
+        replies:
+          - content: "From the button press. Devika confirmed it on the checklist thread."
+            author_email: jiayi@kopicatgames.sg
+            created_time: "2028-08-10T11:30:00+08:00"
+
+  - ref: store_page_copy
+    title: Saltwind Store Page Copy v4.txt
+    mime_type: text/plain
+    parent: "@folder:saltwind_marketing"
+    shared_drive: "@shared_drive:studio_drive"
+    owner: nurul@kopicatgames.sg
+    created_time: "2028-08-15T14:40:00+08:00"
+    content: |
+      Saltwind
+
+      Chart your own course across a hand-drawn sea. Trade in busy ports,
+      outrun monsoon squalls, and rebuild your grandmother's lighthouse.
+
+      Try the free demo, Saltwind: Prologue, from 28 August.
+
+  - ref: playtest_signups
+    title: Playtest Signups 19 Aug.csv
+    mime_type: text/csv
+    parent: "@folder:saltwind_qa"
+    shared_drive: "@shared_drive:studio_drive"
+    owner: siti@kopicatgames.sg
+    created_time: "2028-08-12T09:15:00+08:00"
+    modified_time: "2028-08-15T17:05:00+08:00"
+    content: |
+      name,slot,played_sailing_games_before
+      Aaron Lim,A,yes
+      Bernice Tay,A,no
+      Chong Wei Han,B,yes
+      Deepa Pillai,B,no

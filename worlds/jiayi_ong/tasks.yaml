@@ -1,0 +1,57 @@
+task_lists:
+  - ref: default
+    title: My Tasks
+    is_default: true
+  - ref: launch_prep
+    title: Launch Prep
+  - ref: office_admin
+    title: Office Admin
+
+tasks:
+  - ref: capture_store_screenshots
+    task_list: "@task_list:launch_prep"
+    title: Capture store page screenshots
+    notes: "Eight shots, 16:9. Copy is in {{url:file:store_page_copy}}."
+    due: "2028-08-21"
+
+  - ref: capture_trailer_footage
+    task_list: "@task_list:launch_prep"
+    title: Capture trailer gameplay footage
+    notes: "Use build 0.9.4 on the capture PC. Hui Min wants 4 minutes of open sea and 2 of the port."
+    due: "2028-08-18"
+
+  - ref: send_age_rating
+    task_list: "@task_list:launch_prep"
+    title: Upload age rating certificate to the Arcta partner portal
+    deadline: "2028-08-18"
+
+  - ref: prepare_playtest
+    title: Get the studio ready for Saturday's playtest
+    due: "2028-08-18"
+
+  - ref: print_consent_forms
+    parent: "@task:prepare_playtest"
+    title: Print 14 consent forms
+
+  - ref: order_playtest_food
+    parent: "@task:prepare_playtest"
+    title: Order drinks and curry puffs for 14 testers
+
+  - ref: add_string_session
+    title: Put Isabel's string session in my calendar
+
+  - ref: reply_gamedeck
+    title: Reply to the GameDeck Asia interview request
+    due: "2028-08-17"
+
+  - ref: renew_dev_kit_loan
+    task_list: "@task_list:office_admin"
+    title: Renew the Arcta dev kit loan agreement
+    notes: "Two kits. Devika needs the signed form."
+    deadline: "2028-08-31"
+
+  - ref: send_milestone_3_build
+    task_list: "@task_list:launch_prep"
+    title: Send the milestone 3 build to Brightreef
+    status: COMPLETED
+    completed_at: "2028-08-09T17:20:00+08:00"

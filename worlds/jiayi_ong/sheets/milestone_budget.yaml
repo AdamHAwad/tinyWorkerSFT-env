@@ -1,0 +1,35 @@
+ref: milestone_budget
+title: Saltwind Milestone 4 Budget
+parent: "@folder:saltwind_production"
+shared_drive: "@shared_drive:studio_drive"
+owner: jiayi@kopicatgames.sg
+created_time: "2028-07-03T09:00:00+08:00"
+modified_time: "2028-08-14T12:15:00+08:00"
+tabs:
+  - ref: budget
+    title: Budget
+    frozen_row_count: 1
+    rows:
+      - ["Category", "Budgeted (SGD)", "Spent (SGD)", "Remaining (SGD)"]
+      - ["Localisation", 18000, 11350, "=B2-C2"]
+      - ["Music", 12000, 9000, "=B3-C3"]
+      - ["QA contractors", 9500, 4200, "=B4-C4"]
+      - ["Trade show", 7000, 0, "=B5-C5"]
+    cells:
+      A6: "Total"
+      B6:
+        formula: "=SUM(B2:B5)"
+        value: 46500
+        formatted: "46500"
+        note: "Agreed with Brightreef on 3 July."
+      C6: "=SUM(C2:C5)"
+      "5,3": "=SUM(D2:D5)"
+named_ranges:
+  - ref: spent_column
+    name: SpentSoFar
+    range:
+      sheet_title: Budget
+      startRowIndex: 1
+      endRowIndex: 5
+      startColumnIndex: 2
+      endColumnIndex: 3

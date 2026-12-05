@@ -1,0 +1,19 @@
+ref: bug_triage_archive
+title: Saltwind Bug Triage (0.8 archive)
+parent: "@folder:saltwind_qa"
+shared_drive: "@shared_drive:studio_drive"
+owner: siti@kopicatgames.sg
+created_time: "2028-01-09T10:00:00+08:00"
+modified_time: "2028-04-28T17:45:00+08:00"
+description: Frozen copy of the triage sheet from the 0.8 milestone. Do not edit.
+tabs:
+  - ref: summary
+    title: Summary
+    frozen_row_count: 1
+    rows:
+      - ["Severity", "Open", "Fixed this week", "Logged in total"]
+      - ["Blocker", 9, 2, 22]
+      - ["Critical", 31, 6, 58]
+      - ["Major", 88, 14, 131]
+      - ["Minor", 84, 3, 150]
+      - ["Total", "=SUM(B2:B5)", "=SUM(C2:C5)", "=SUM(D2:D5)"]

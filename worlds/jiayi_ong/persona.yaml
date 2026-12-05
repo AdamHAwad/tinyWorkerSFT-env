@@ -1,0 +1,14 @@
+persona: jiayi_ong
+name: Jiayi Ong
+role: Producer
+organization: Kopi Cat Games
+email: jiayi@kopicatgames.sg
+account_type: workspace
+domain: kopicatgames.sg
+city: Singapore
+country: SG
+timezone: Asia/Singapore
+currency: SGD
+locale: en-SG
+now_iso: "2028-08-16T09:30:00+08:00"
+world_seed: tweval-example-jiayi-ong-kopi-cat-2028

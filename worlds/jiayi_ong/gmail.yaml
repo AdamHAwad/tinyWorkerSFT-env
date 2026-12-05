@@ -1,0 +1,339 @@
+user_labels:
+  - ref: contractors
+    name: Contractors
+  - ref: publisher
+    name: Publisher
+  - ref: platform
+    name: Arcta
+
+threads:
+  - ref: isabel_trailer_cue
+    subject: "Trailer cue: recording wrapped"
+    messages:
+      - ref: isabel_trailer_cue_m1
+        sender: isabel@isabelfernandezmusic.com
+        to:
+          - jiayi@kopicatgames.sg
+        date: "2028-07-14T18:40:00+08:00"
+        labels:
+          - INBOX
+          - "@label:contractors"
+        body_text: |
+          Hi Jiayi,
+
+          The trailer cue is recorded. Yesterday's session at Lorong Nine Studios went
+          well and we got the take we wanted on the third pass. I will send the mix to
+          Hui Min by Monday.
+
+          Isabel
+
+  - ref: isabel_string_session
+    subject: "String session for the main theme"
+    messages:
+      - ref: isabel_string_session_m1
+        sender: isabel@isabelfernandezmusic.com
+        to:
+          - jiayi@kopicatgames.sg
+        cc:
+          - darren@kopicatgames.sg
+        date: "2028-08-14T11:15:00+08:00"
+        labels:
+          - INBOX
+          - "@label:contractors"
+        body_text: |
+          Hi Jiayi,
+
+          I have booked the string quartet for the main theme. The session is on
+          Thursday 24 August, 10:00 AM to 1:00 PM, at Tembusu Sound in Kallang.
+          You and Darren are welcome to sit in. There is room for two in the
+          control room.
+
+          Isabel
+      - ref: isabel_string_session_m2
+        sender: jiayi@kopicatgames.sg
+        to:
+          - isabel@isabelfernandezmusic.com
+        cc:
+          - darren@kopicatgames.sg
+        date: "2028-08-14T13:02:00+08:00"
+        labels:
+          - SENT
+        body_text: |
+          Lovely, thank you. I will come along and bring a capture of the opening
+          so the players can see what they are scoring.
+
+          Jiayi
+
+  - ref: isabel_invoice
+    subject: "Invoice for the trailer cue session"
+    messages:
+      - ref: isabel_invoice_m1
+        sender: isabel@isabelfernandezmusic.com
+        to:
+          - jiayi@kopicatgames.sg
+        date: "2028-08-15T19:25:00+08:00"
+        labels:
+          - INBOX
+          - UNREAD
+          - "@label:contractors"
+        body_text: |
+          Hi Jiayi,
+
+          Attached is my invoice for the trailer cue: the recording session on
+          13 July at Lorong Nine Studios, plus mixing. Payment terms are 30 days
+          as usual.
+
+          Isabel
+        attachments:
+          - filename: fernandez_invoice_0714.pdf
+            mime_type: application/pdf
+            content: "Invoice 0714. Trailer cue recording and mix. Total: SGD 2,400."
+
+  - ref: haruki_submission_date
+    subject: "One thing to confirm: Arcta submission"
+    messages:
+      - ref: haruki_submission_date_m1
+        sender: haruki.tanabe@brightreefpublishing.com
+        to:
+          - jiayi@kopicatgames.sg
+        date: "2028-08-16T08:50:00+08:00"
+        labels:
+          - INBOX
+          - UNREAD
+          - "@label:publisher"
+        body_text: |
+          Hi Jiayi,
+
+          One for our release tracker: which day are you submitting the
+          certification build to Arcta? I only need the date.
+
+          Thanks,
+          Haruki
+
+  - ref: haruki_milestone_3
+    subject: "Milestone 3 sign-off"
+    messages:
+      - ref: haruki_milestone_3_m1
+        sender: haruki.tanabe@brightreefpublishing.com
+        to:
+          - jiayi@kopicatgames.sg
+        cc:
+          - darren@kopicatgames.sg
+        date: "2028-08-10T15:30:00+08:00"
+        labels:
+          - INBOX
+          - "@label:publisher"
+        body_text: |
+          Hi Jiayi, Darren,
+
+          Milestone 3 is approved on our side. Finance will release the payment
+          by Thursday 31 August. Nothing more needed from you for this one.
+
+          Haruki
+      - ref: haruki_milestone_3_m2
+        sender: jiayi@kopicatgames.sg
+        to:
+          - haruki.tanabe@brightreefpublishing.com
+        cc:
+          - darren@kopicatgames.sg
+        date: "2028-08-11T09:12:00+08:00"
+        labels:
+          - SENT
+        body_text: |
+          Thanks Haruki, that is great news. We will have the milestone 4 plan
+          with you next week.
+
+          Jiayi
+
+  - ref: devika_checklist
+    subject: "Saltwind certification: submission checklist"
+    messages:
+      - ref: devika_checklist_m1
+        sender: devika.schmidt@arcta-partners.com
+        to:
+          - jiayi@kopicatgames.sg
+          - arjun@kopicatgames.sg
+        date: "2028-08-09T22:05:00+08:00"
+        labels:
+          - INBOX
+          - STARRED
+          - "@label:platform"
+        body_text: |
+          Hello Jiayi, hello Arjun,
+
+          Your submission window opens on Monday 21 August and stays open until
+          Friday 25 August. Review takes up to 5 business days from the day we
+          receive the build.
+
+          Before you submit, please check that the build is under 8 GB and that
+          your age rating certificate is uploaded to the partner portal.
+
+          Kind regards,
+          Devika Schmidt
+          Arcta Partner Relations
+
+  - ref: grace_batch_2
+    subject: "Japanese batch 2 delivery"
+    messages:
+      - ref: grace_batch_2_m1
+        sender: grace.yeo@lingualoop.asia
+        to:
+          - jiayi@kopicatgames.sg
+        date: "2028-08-11T14:20:00+08:00"
+        labels:
+          - INBOX
+          - "@label:contractors"
+        body_text: |
+          Hi Jiayi,
+
+          Batch 2 of the Japanese script (11,400 words) is with the translators.
+          We will deliver on Friday 25 August. Can you confirm the character
+          limit for port names?
+
+          Grace
+      - ref: grace_batch_2_m2
+        sender: jiayi@kopicatgames.sg
+        to:
+          - grace.yeo@lingualoop.asia
+        date: "2028-08-11T16:48:00+08:00"
+        labels:
+          - SENT
+        body_text: |
+          Thanks Grace. Port names can be up to 14 characters in Japanese.
+
+          Jiayi
+
+  - ref: farid_key_art
+    subject: "Key art v3"
+    messages:
+      - ref: farid_key_art_m1
+        sender: farid@faridosmanart.com
+        to:
+          - jiayi@kopicatgames.sg
+          - huimin@kopicatgames.sg
+        date: "2028-08-12T10:30:00+08:00"
+        labels:
+          - INBOX
+          - "@label:contractors"
+        body_text: |
+          Hi both,
+
+          Key art v3 is attached. I pushed the lighthouse further back and warmed
+          up the sails as Hui Min asked. Tell me if the logo space is wide enough.
+
+          Farid
+        attachments:
+          - ref: key_art_png
+            filename: saltwind_key_art_v3.png
+            mime_type: image/png
+            content_b64: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg=="
+
+  - ref: gamedeck_interview
+    subject: "Interview request: Saltwind preview"
+    messages:
+      - ref: gamedeck_interview_m1
+        sender: daniel.khoo@gamedeckasia.com
+        to:
+          - jiayi@kopicatgames.sg
+        date: "2028-08-15T09:40:00+08:00"
+        labels:
+          - INBOX
+          - UNREAD
+        body_text: |
+          Hi Jiayi,
+
+          I am writing a preview of Saltwind for GameDeck Asia and would love
+          20 minutes with you or Darren next week. Any afternoon works for me.
+
+          Daniel Khoo
+
+  - ref: playtest_headcount
+    subject: "Saturday playtest: 14 confirmed"
+    messages:
+      - ref: playtest_headcount_m1
+        sender: siti@kopicatgames.sg
+        to:
+          - jiayi@kopicatgames.sg
+          - darren@kopicatgames.sg
+        date: "2028-08-15T17:10:00+08:00"
+        labels:
+          - INBOX
+        body_text: |
+          Hi both,
+
+          We have 14 testers confirmed for Saturday, 7 in each slot. The plan is
+          here: {{url:doc:playtest_plan}}
+
+          Jiayi, could you sort out drinks and something to eat?
+
+          Siti
+      - ref: playtest_headcount_m2
+        sender: darren@kopicatgames.sg
+        to:
+          - siti@kopicatgames.sg
+          - jiayi@kopicatgames.sg
+        date: "2028-08-15T17:32:00+08:00"
+        labels:
+          - INBOX
+        body_text: |
+          Good turnout. Count me in for slot A.
+
+          Darren
+
+  - ref: aircon_servicing
+    subject: "Aircon servicing next Friday"
+    messages:
+      - ref: aircon_servicing_m1
+        sender: darren@kopicatgames.sg
+        to:
+          - jiayi@kopicatgames.sg
+          - arjun@kopicatgames.sg
+          - siti@kopicatgames.sg
+          - huimin@kopicatgames.sg
+          - nurul@kopicatgames.sg
+          - daniel@kopicatgames.sg
+        date: "2028-08-14T09:05:00+08:00"
+        labels:
+          - INBOX
+        body_text: |
+          Morning all,
+
+          The landlord is servicing the aircon on Friday 25 August from 8 to 11.
+          The office will be warm and noisy, so work from home that morning if
+          you can.
+
+          Darren
+
+messages:
+  - ref: lumo_partner_digest
+    sender: partner-digest@lumostore.games
+    to:
+      - jiayi@kopicatgames.sg
+    subject: "Lumo Store partner digest: August"
+    date: "2028-08-01T07:00:00+08:00"
+    labels:
+      - INBOX
+      - CATEGORY_UPDATES
+    body_text: |
+      This month: new wishlist reporting, changes to demo page layouts, and
+      the dates for the October showcase.
+
+drafts:
+  - ref: farid_feedback_draft
+    to:
+      - farid@faridosmanart.com
+    subject: "Re: Key art v3"
+    thread: "@thread:farid_key_art"
+    date: "2028-08-15T18:20:00+08:00"
+    body_text: |
+      Hi Farid,
+
+      This is nearly there. Two small things from Hui Min and me:
+
+filters:
+  - ref: publisher_mail_filter
+    criteria:
+      from: "@brightreefpublishing.com"
+    action:
+      addLabelIds:
+        - "@label:publisher"

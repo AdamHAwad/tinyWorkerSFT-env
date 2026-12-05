@@ -1,0 +1,26 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Run outputs, per-episode state, and model weights
+runs/
+*.sqlite
+*.db
+*.log
+*.gguf
+
+# OS and editor files
+.DS_Store
+.vscode/
+.idea/
