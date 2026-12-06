@@ -1,0 +1,25 @@
+ref: trade_show_plan
+title: Saltwind Trade Show Booth Plan
+parent: "@folder:saltwind_marketing"
+shared_drive: "@shared_drive:studio_drive"
+owner: jiayi@kopicatgames.sg
+created_time: "2028-08-01T11:00:00+08:00"
+modified_time: "2028-08-09T10:40:00+08:00"
+body:
+  - heading: 1
+    text: "Saltwind Trade Show Booth Plan"
+  - "Straits Play Fair runs from Friday 22 to Sunday 24 September 2028. Our booth is D21 in Hall 3."
+  - heading: 2
+    text: "Booth"
+  - "Booth D21 has four demo stations and one standing banner. Every station runs the Prologue demo."
+  - bullet: true
+    text: "Arjun sets up the four dev kits on Thursday evening."
+  - bullet: true
+    text: "Hui Min brings the banner and the key art prints to D21 on Friday morning."
+  - heading: 2
+    text: "Staffing"
+  - "Two people are at the booth at all times. Nurul takes the press appointments."
+  - "Courier deliveries must be labelled Booth D21, Hall 3, and arrive by Wednesday 20 September."
+  - heading: 2
+    text: "Budget"
+  - "The trade show line in the Milestone 4 budget is 7,000 SGD. Nothing has been spent yet."

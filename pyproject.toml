@@ -49,5 +49,8 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
+# The export overlay is linted where it ends up, in the exported repository, where the
+# import sorter sees the right first-party package.
+extend-exclude = ["export/overlay"]
 target-version = "py311"
 src = ["src", "tests"]

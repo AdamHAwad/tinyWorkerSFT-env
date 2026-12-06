@@ -22,7 +22,7 @@ async def test_listed_tools_match_the_contract_field_for_field(server_key):
             tool.model_dump(mode="json", by_alias=True, exclude_none=True)
             for tool in await client.list_tools()
         ]
-    expected = contract.tools(server_key)
+    expected = contract.served_tools(server_key)
     assert [tool["name"] for tool in listed] == [tool["name"] for tool in expected]
     for actual, official in zip(listed, expected, strict=True):
         for field in contract.TOOL_FIELDS:

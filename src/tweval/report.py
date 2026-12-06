@@ -218,6 +218,128 @@ def format_breakdown_markdown(loaded: LoadedRun, tasks: Mapping[str, TaskDef]) -
     return "\n".join(out)
 
 
+def _clock(seconds: float) -> str:
+    minutes, secs = divmod(round(seconds), 60)
+    hours, minutes = divmod(minutes, 60)
+    return f"{hours}h {minutes:02d}m" if hours else f"{minutes}m {secs:02d}s"
+
+
+def format_time_and_cost_markdown(loaded: LoadedRun) -> str:
+    """What the run took: time and money per run of the task set, and in total.
+
+    Every attempt is counted, including episodes that were invalid and rerun. Time per row
+    is the sum over episodes, as if they ran one at a time; the wall-clock time of the whole
+    run, with episodes side by side, is stated underneath.
+    """
+    records = loaded.records
+    if not records:
+        return ""
+    priced = any(r.cost_usd for r in records)
+    head = "| run | episodes | time | per episode | tokens in | tokens out |"
+    rule = "| --- | ---: | ---: | ---: | ---: | ---: |"
+    if priced:
+        head, rule = head + " cost | per episode |", rule + " ---: | ---: |"
+
+    def row(label: str, group: Sequence[EpisodeRecord]) -> str:
+        seconds = sum(r.wall_ms for r in group) / 1000
+        sent = sum(r.tokens.get("input", 0) + r.tokens.get("cacheRead", 0) for r in group)
+        made = sum(r.tokens.get("output", 0) for r in group)
+        line = (
+            f"| {label} | {len(group)} | {_clock(seconds)} | {seconds / len(group):.0f}s | "
+            f"{sent:,} | {made:,} |"
+        )
+        if priced:
+            cost = sum(r.cost_usd for r in group)
+            line += f" ${cost:.2f} | ${cost / len(group):.4f} |"
+        return line
+
+    out = ["## Time And Cost\n", head, rule]
+    for trial in sorted({r.trial for r in records}):
+        out.append(row(f"run {trial}", [r for r in records if r.trial == trial]))
+    out.append(row("**total**", records))
+    timing, cost = loaded.summary.get("timing") or {}, loaded.summary.get("cost") or {}
+    notes = []
+    if timing.get("elapsed_seconds"):
+        side_by_side = loaded.summary.get("concurrency") or 1
+        notes.append(
+            f"Wall-clock time: {_clock(timing['elapsed_seconds'])} "
+            f"with up to {side_by_side} episode(s) at once."
+        )
+    prices = cost.get("price_per_million_tokens") or {}
+    if priced and prices:
+        notes.append(
+            f"Cost is estimated from token counts at ${prices.get('input')} per million input "
+            f"tokens, ${prices.get('cache_read')} cached, ${prices.get('output')} output "
+            f"({prices.get('source')})."
+        )
+    if cost.get("billed_usd") is not None:
+        notes.append(
+            f"The provider billed the API key ${cost['billed_usd']:.2f} while the run was going."
+        )
+    if not priced:
+        notes.append("The model ran on this machine, so there is no per-token cost.")
+    return "\n".join([*out, "", " ".join(notes), ""])
+
+
+class ToolCallRow(NamedTuple):
+    tool: str
+    calls: int
+    rejected: int
+    episodes: int
+    first_call_rejected: int
+
+
+def tool_call_stats(loaded: LoadedRun) -> list[ToolCallRow]:
+    """How the model's tool calls fared, per tool, read from the saved episodes.
+
+    A call is rejected when the mock returned an error for it: malformed arguments, an
+    unknown ID, an operation that does not exist. `first_call_rejected` counts episodes whose
+    first call to that tool was rejected, which shows whether the model can form the call
+    from the tool's description before any error message has helped it.
+    """
+    stats: dict[str, list[int]] = {}
+    for record in latest_attempts(loaded.records):
+        path = loaded.run_dir / record.artifact_path
+        if not record.artifact_path or not path.is_file():
+            continue
+        seen: set[str] = set()
+        for call in json.loads(path.read_text(encoding="utf-8")).get("audit_log", []):
+            tool = f"{call['server']}.{call['tool']}"
+            row = stats.setdefault(tool, [0, 0, 0, 0])
+            failed = bool(call.get("error"))
+            row[0] += 1
+            row[1] += failed
+            if tool not in seen:
+                seen.add(tool)
+                row[2] += 1
+                row[3] += failed
+    return [ToolCallRow(tool, *row) for tool, row in sorted(stats.items())]
+
+
+def format_tool_calls_markdown(rows: Sequence[ToolCallRow], *, limit: int = 15) -> str:
+    """The tools whose calls the mock rejected most often."""
+    rejected = sorted((r for r in rows if r.rejected), key=lambda r: (-r.rejected, r.tool))
+    if not rejected:
+        return ""
+    calls, bad = sum(r.calls for r in rows), sum(r.rejected for r in rows)
+    intro = (
+        f"The mock rejected {bad} of {calls} tool calls ({_pct(bad, calls)}). "
+        "By tool, most rejections first. The last column counts episodes whose first call to "
+        "the tool was rejected, out of the episodes that called it."
+    )
+    out = [
+        "## Rejected Tool Calls\n",
+        intro,
+        "",
+        "| tool | calls | rejected | first call rejected |",
+        "| --- | ---: | ---: | ---: |",
+    ]
+    for r in rejected[:limit]:
+        first = f"{r.first_call_rejected}/{r.episodes}"
+        out.append(f"| {r.tool} | {r.calls} | {_pct(r.rejected, r.calls, frac=True)} | {first} |")
+    return "\n".join([*out, ""])
+
+
 def format_run_markdown(loaded: LoadedRun, tasks: Mapping[str, TaskDef] | None = None) -> str:
     m = loaded.metrics
     rel = "All-three" if m.trials == 3 else f"All-{m.trials}"
@@ -239,6 +361,10 @@ def format_run_markdown(loaded: LoadedRun, tasks: Mapping[str, TaskDef] | None =
         out[-1] += "\n"
     if tasks and (breakdown := format_breakdown_markdown(loaded, tasks)):
         out.append(breakdown)
+    if time_and_cost := format_time_and_cost_markdown(loaded):
+        out.append(time_and_cost)
+    if tool_calls := format_tool_calls_markdown(tool_call_stats(loaded)):
+        out.append(tool_calls)
     tc = " | ".join(f"T{t}" for t in range(1, m.trials + 1))
     ts = " | ".join("---" for _ in range(m.trials))
     gh = f"## Per-Task Binary Grid\n\n| task_id | persona | type | {tc} | all-{m.trials} | failure reason |\n| --- | --- | --- | {ts} | --- | --- |"

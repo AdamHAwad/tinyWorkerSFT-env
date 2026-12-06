@@ -23,17 +23,23 @@ from tweval import contract, runner
 from tweval import env as ref_env
 from tweval import report as rep
 from tweval.mock.app import EpisodeStore, MockHost, create_mock_app
+from tweval.proxy import create_proxy_app, proxy_mcp_json
 from tweval.state import AuditEntry, WorkspaceState
 from tweval.suite.schema import EvalContext, evaluate_task
 
 app = typer.Typer(no_args_is_help=True, add_completion=False, help=__doc__)
 contract_app = typer.Typer(no_args_is_help=True, help="The upstream Google Workspace MCP contract.")
 mock_app = typer.Typer(no_args_is_help=True, help="Local Google Workspace MCP mock host.")
+proxy_app = typer.Typer(
+    no_args_is_help=True,
+    help="Trimming proxy between Pi and Google's real Workspace MCP servers.",
+)
 world_app = typer.Typer(no_args_is_help=True, help="Declarative persona world tools.")
 env_app = typer.Typer(no_args_is_help=True, help="Canonical reference environment documentation.")
 
 app.add_typer(contract_app, name="contract")
 app.add_typer(mock_app, name="mock")
+app.add_typer(proxy_app, name="proxy")
 app.add_typer(world_app, name="world")
 app.add_typer(env_app, name="env")
 
@@ -78,10 +84,87 @@ def contract_check() -> None:
     for key, problems in drifted.items():
         for problem in problems:
             console.print(f"[red]{key}[/red]: {problem}")
+    # Trims are checked against the stored copy, so this also says which shortened
+    # descriptions a fresh capture would leave stale.
+    stale = contract.trim_problems()
+    for problem in stale:
+        console.print(f"[red]trim[/red]: {problem}")
+    # Preview servers we deliberately leave out: show what they publish today, as a prompt to
+    # look at Google's reference page when that changes.
+    watched = contract.watch_not_adopted()
+    for entry in contract.not_adopted():
+        listed = watched.get(entry["key"])
+        seen = f"lists {', '.join(listed)}" if listed else "lists no tools publicly"
+        console.print(f"[dim]not adopted[/dim]: {entry['name']} ({entry['status']}) {seen}")
     if drifted:
         console.print("contract drift detected; run `tw contract capture` and re-run the tests")
         raise typer.Exit(1)
+    if stale:
+        console.print("trims need attention; see `tw contract trim`")
+        raise typer.Exit(1)
     console.print(f"no drift across {len(drift)} servers")
+
+
+@contract_app.command("trim")
+def contract_trim(
+    tool: Annotated[
+        str | None,
+        typer.Argument(help="A tool as <server>.<tool>, to list its request types."),
+    ] = None,
+) -> None:
+    """Check the trim rules, or show what one tool's rule keeps.
+
+    With no argument: every trimmed tool's size before and after against the budget, and
+    anything wrong with the rules (a named request type Google no longer lists, a tool over
+    budget). With a tool: each request type its description lists, how long Google's full
+    text for it is, and whether the rule keeps it in full.
+    """
+    if tool is not None:
+        server_key, _, tool_name = tool.partition(".")
+        upstream = {t["name"]: t for t in contract.tools(server_key)}
+        if tool_name not in upstream:
+            console.print(f"[red]unknown tool[/red]: {tool}")
+            raise typer.Exit(1)
+        try:
+            parts = contract.split_request_list(upstream[tool_name]["description"])
+        except contract.TrimError as exc:
+            console.print(f"{tool}: {exc}, so there is nothing a rule could cut")
+            return
+        kept = set(contract.load_trim(server_key).get(tool_name, parts.names))
+        typer.echo("chars\tdescribed\trequest_type")
+        for name, block in parts.blocks:
+            described = "in full" if name in kept else "name only"
+            typer.echo(f"{len(chr(10).join(block))}\t{described}\t{name}")
+        served = {t["name"]: t for t in contract.served_tools(server_key)}
+        typer.echo(
+            f"{tool}: {len(kept & set(parts.names))} of {len(parts.names)} request types in full; "
+            f"{contract.model_facing_chars(upstream[tool_name])} characters upstream, "
+            f"{contract.model_facing_chars(served[tool_name])} served, "
+            f"budget {contract.TOOL_BUDGET_CHARS}"
+        )
+        return
+    table = Table("tool", "upstream", "served", "budget")
+    for server in contract.servers():
+        try:
+            served = contract.served_tools(server.key)
+        except contract.TrimError:
+            continue
+        for before, after in zip(contract.tools(server.key), served, strict=True):
+            sizes = contract.model_facing_chars(before), contract.model_facing_chars(after)
+            if sizes[0] != sizes[1] or sizes[1] > contract.TOOL_BUDGET_CHARS:
+                table.add_row(
+                    f"{server.key}.{after['name']}",
+                    str(sizes[0]),
+                    str(sizes[1]),
+                    str(contract.TOOL_BUDGET_CHARS),
+                )
+    console.print(table)
+    problems = contract.trim_problems()
+    for problem in problems:
+        console.print(f"[red]trim[/red]: {problem}")
+    if problems:
+        raise typer.Exit(1)
+    console.print("[green]trims OK[/green]: every served tool fits the budget")
 
 
 # --- Reference environment doc ---
@@ -156,6 +239,37 @@ def mock_serve(
     asgi_app, _ = create_mock_app(world_factory=_optional_world_factory(worlds_dir))
     console.print(f"serving 9 Workspace MCP endpoints on http://{host}:{port}")
     uvicorn.run(asgi_app, host=host, port=port, log_level="warning")
+
+
+# --- Trimming proxy for real use ---
+
+
+@proxy_app.command("serve")
+def proxy_serve(
+    host: Annotated[str, typer.Option("--host", help="Bind address.")] = "127.0.0.1",
+    port: Annotated[int, typer.Option("--port", help="Bind port.")] = 8766,
+) -> None:
+    """Forward to Google's real servers, shortening only the tool definitions they list."""
+    asgi_app = create_proxy_app()
+    problems = contract.trim_problems()
+    if problems:
+        console.print(
+            f"[yellow]{len(problems)} trim problem(s); see http://{host}:{port}/_health[/yellow]"
+        )
+    console.print("forwarding 9 Workspace MCP endpoints to Google with trimmed tool definitions")
+    for server in contract.servers():
+        typer.echo(f"http://{host}:{port}/{server.key}/mcp -> {server.url}")
+    uvicorn.run(asgi_app, host=host, port=port, log_level="warning")
+
+
+@proxy_app.command("config")
+def proxy_config(
+    base_url: Annotated[
+        str, typer.Option("--base-url", help="Where the proxy is reachable.")
+    ] = "http://127.0.0.1:8766",
+) -> None:
+    """Print the Pi MCP configuration that points the nine servers at the proxy."""
+    typer.echo(json.dumps(proxy_mcp_json(base_url), indent=2))
 
 
 # --- World linting ---
@@ -447,7 +561,7 @@ def verify_suite(
             )
             resp.raise_for_status()
             listed = resp.json()["result"]["tools"]
-            for diff in contract.diff_tools(contract.tools(server.key), listed):
+            for diff in contract.diff_tools(contract.served_tools(server.key), listed):
                 parity_errors.append(f"{server.key}: {diff}")
 
         if hasattr(reg, "verify_suite"):
@@ -497,7 +611,10 @@ def run_eval(
     model: Annotated[str, typer.Option("--model", help="Canonical model alias: lfm3 or qwen4.")],
     trials: Annotated[int, typer.Option("--trials", min=1, help="Trials per task.")] = 3,
     tasks: Annotated[
-        str | None, typer.Option("--tasks", help="Comma-separated task IDs or persona names.")
+        str | None,
+        typer.Option(
+            "--tasks", help="Comma-separated task IDs, ID prefixes ending in *, or persona names."
+        ),
     ] = None,
     concurrency: Annotated[
         int | None, typer.Option("--concurrency", min=1, help="Max concurrent episodes.")
@@ -509,8 +626,27 @@ def run_eval(
     worlds_dir: Annotated[
         Path, typer.Option("--worlds-dir", help="Persona worlds directory.")
     ] = Path("worlds"),
+    untrimmed: Annotated[
+        bool,
+        typer.Option(
+            "--untrimmed",
+            help="Experiment only: show the model Google's tool definitions without trimming.",
+        ),
+    ] = False,
 ) -> None:
     """Run the eval suite against a canonical model via Pi 1.7.0 RPC."""
+    if resume is not None and (resume / "summary.json").is_file():
+        started = json.loads((resume / "summary.json").read_text(encoding="utf-8"))
+        if bool(started.get("untrimmed", False)) != untrimmed:
+            how = "with" if started.get("untrimmed") else "without"
+            console.print(
+                f"[red]This run was started {how} --untrimmed; resume it the same way.[/red]"
+            )
+            raise typer.Exit(2)
+    if untrimmed:
+        # A different environment on purpose: the run's fingerprint will say so.
+        contract.set_trimming(False)
+        console.print("[yellow]--untrimmed[/yellow]: serving Google's definitions as captured")
     try:
         spec = ref_env.get_model_spec(model)
     except KeyError as exc:
@@ -534,8 +670,7 @@ def run_eval(
 
     selected = list(reg.all_tasks())
     if tasks:
-        wanted = {tok.strip() for tok in tasks.split(",") if tok.strip()}
-        selected = [t for t in selected if t.id in wanted or t.persona in wanted]
+        selected = reg.select_tasks(tasks.split(","))
         if not selected:
             console.print(f"[red]No tasks matched --tasks {tasks!r}[/red]")
             raise typer.Exit(2)

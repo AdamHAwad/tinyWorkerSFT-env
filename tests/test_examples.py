@@ -125,7 +125,9 @@ def test_example_world_lints_clean() -> None:
 
 
 def test_there_is_one_example_task_per_shape() -> None:
-    tasks = registry.all_tasks()
+    # The probe tasks for the big editing tools live in the same registry and are proved in
+    # `tests/test_probes.py`.
+    tasks = [task for task in registry.all_tasks() if not task.id.startswith("probe_")]
     assert len(tasks) == 6
     assert all(task.id.startswith("ex_") for task in tasks)
     assert sorted(task.task_type for task in tasks) == [

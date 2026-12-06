@@ -1,0 +1,27 @@
+{
+  "update_presentation": {
+    "describe_in_full": [
+      "createSlide",
+      "createShape",
+      "createTable",
+      "insertText",
+      "insertTableRows",
+      "insertTableColumns",
+      "deleteTableRow",
+      "deleteTableColumn",
+      "replaceAllText",
+      "deleteObject",
+      "updatePageElementTransform",
+      "updateSlidesPosition",
+      "deleteText",
+      "createImage",
+      "updateShapeProperties",
+      "updatePageProperties",
+      "createParagraphBullets",
+      "duplicateObject",
+      "updateTextStyle",
+      "replaceImage",
+      "insertComment"
+    ]
+  }
+}

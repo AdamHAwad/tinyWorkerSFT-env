@@ -61,7 +61,7 @@ def test_live_http_endpoints_match_contract_verbatim_with_tool_only_capabilities
             )
             listed_resp.raise_for_status()
             listed = listed_resp.json()["result"]["tools"]
-            diffs = contract.diff_tools(contract.tools(server.key), listed)
+            diffs = contract.diff_tools(contract.served_tools(server.key), listed)
             assert diffs == [], f"{server.key} drift: {diffs}"
             total += len(listed)
         assert total == 93

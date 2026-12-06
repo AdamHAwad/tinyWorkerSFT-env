@@ -55,7 +55,7 @@ def test_http_mock_host_mounts_all_nine_servers_with_zero_contract_diffs():
             assert caps.get("prompts") is None
 
             listed = _mcp_rpc(client, url, "tools/list")["result"]["tools"]
-            diffs = contract.diff_tools(contract.tools(server.key), listed)
+            diffs = contract.diff_tools(contract.served_tools(server.key), listed)
             assert diffs == [], f"{server.key} drift: {diffs}"
             total += len(listed)
         assert total == 93

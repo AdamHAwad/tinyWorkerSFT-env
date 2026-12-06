@@ -1,0 +1,46 @@
+ref: launch_week_briefing
+title: Saltwind Launch Week Briefing
+parent: "@folder:saltwind_production"
+shared_drive: "@shared_drive:studio_drive"
+owner: jiayi@kopicatgames.sg
+created_time: "2028-08-08T10:30:00+08:00"
+modified_time: "2028-08-10T15:20:00+08:00"
+slides:
+  - ref: briefing_cover
+    title: "Saltwind Launch Week Briefing"
+    subtitle: "Internal | 9 to 13 October 2028"
+    speaker_notes: "Five minutes at the all-hands on Monday 2 October."
+  - ref: briefing_schedule
+    title: "Launch week schedule"
+    elements:
+      - ref: briefing_schedule_table
+        table:
+          - ["Day", "What happens"]
+          - ["Monday 9 October", "Final build check in the Galley"]
+          - ["Wednesday 11 October", "Store page freeze"]
+          - ["Thursday 12 October", "Launch at 10:00, launch call in the Galley"]
+          - ["Friday 13 October", "First patch review"]
+    speaker_notes: "The Galley is booked for the whole week."
+  - ref: briefing_roles
+    title: "Who does what"
+    body:
+      - "Jiayi runs the launch call from the Galley"
+      - "Nurul posts the announcement"
+      - "Arjun watches crash reports for the first six hours"
+    speaker_notes: "Same roles as in the launch runbook."
+  - ref: briefing_physical
+    title: "Physical edition"
+    body:
+      - "Boxed copies reach retailers on Thursday 5 October"
+      - "Brightreef handles distribution"
+    speaker_notes: "Check stock numbers with Haruki."
+  - ref: briefing_risks
+    title: "Known risks"
+    body:
+      - "A certification resubmission would move the patch lock"
+      - "Store page approval can take three days"
+    speaker_notes: "Keep this to one minute."
+  - ref: briefing_next
+    title: "Next steps"
+    body: ""
+    speaker_notes: ""

@@ -89,12 +89,13 @@ Code map:
 
 | Path | What it is |
 | --- | --- |
-| `contract/` | Google's tool definitions, captured exactly |
+| `contract/` | Google's tool definitions, captured exactly (`tools/`), and the rules that shorten the three that are too long (`trim/`) |
 | `src/tweval/mock/` | The stand-in for Google's 9 Workspace servers |
 | `src/tweval/state.py`, `ids.py` | What a workspace is made of, and how realistic IDs are made |
 | `src/tweval/worlds.py` | Turns a world written in YAML into a workspace |
 | `src/tweval/env.py` | The one agent setup that both testing and training use |
 | `src/tweval/runner.py` | Runs a task through the agent and saves everything |
+| `src/tweval/proxy.py` | For real use: sits between the agent and Google and applies the same shortening the mock does |
 | `src/tweval/suite/schema.py` | What a task is, and how a verdict is reached |
 | `src/tweval/suite/registry.py` | Finds every task module in that folder |
 | `worlds/` | Worlds. One example ships here; yours go next to it |
@@ -104,6 +105,7 @@ Commands worth knowing (run from the repository root):
 ```bash
 uv sync --extra dev          # install
 uv run tw env parity         # is this still the test environment, byte for byte?
+uv run tw contract trim      # which tool descriptions are shortened, and do the rules still fit?
 uv run tw world check        # do the worlds make sense?
 uv run tw verify-suite       # is every task provably gradeable?
 uv run pytest -q             # the tests

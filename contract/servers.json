@@ -1,6 +1,7 @@
 {
   "contract_name": "google-workspace-official-mcp",
   "contract_version": "v1",
+  "scope": "Every Google Workspace MCP server that Google lists as generally available. Source: https://developers.google.com/workspace/guides/mcp-server-tools (checked 2026-12-05).",
   "servers": [
     {"key": "gmail", "url": "https://gmailmcp.googleapis.com/mcp/v1", "self_url": "https://gmailmcp.googleapis.com/mcp/v1self"},
     {"key": "calendar", "url": "https://calendarmcp.googleapis.com/mcp/v1", "self_url": "https://calendarmcp.googleapis.com/mcp/v1self"},
@@ -11,5 +12,21 @@
     {"key": "slides", "url": "https://slidesmcp.googleapis.com/mcp/v1", "self_url": "https://slidesmcp.googleapis.com/mcp/v1self"},
     {"key": "chat", "url": "https://chatmcp.googleapis.com/mcp/v1", "self_url": "https://chatmcp.googleapis.com/mcp/v1self"},
     {"key": "people", "url": "https://people.googleapis.com/mcp/v1", "self_url": null}
+  ],
+  "not_adopted": [
+    {
+      "key": "universal_search",
+      "name": "Universal Search",
+      "url": "https://workspacemcp.googleapis.com/mcp/v1",
+      "status": "developer preview",
+      "why": "Only accounts enrolled in Google's Developer Preview Program can use it, so a model trained to rely on it would not have it in most real accounts. Its one tool, search_corpus, also tells the model to call it before any per-product search, which would change how every lookup is done. Adopt it when Google makes it generally available."
+    },
+    {
+      "key": "classroom",
+      "name": "Google Classroom",
+      "url": "https://classroommcp.googleapis.com/mcp/v1",
+      "status": "developer preview",
+      "why": "Only accounts enrolled in Google's Developer Preview Program can use it, and it does not list its tools without credentials, so there is nothing to mirror yet."
+    }
   ]
 }

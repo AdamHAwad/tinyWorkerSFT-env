@@ -116,7 +116,7 @@
               },
               "quotedMessageMetadata": {
                 "$ref": "#/$defs/QuotedMessageMetadata",
-                "description": "Output only. Information about an original message that is quoted or forwarded in this message. Note: This field is under development and may not be present in all environments yet.",
+                "description": "Output only. Information about an original message that is quoted or forwarded in this message.",
                 "readOnly": true
               },
               "reactionSummaries": {
@@ -317,7 +317,7 @@
                 "type": "string"
               },
               "hasAttachment": {
-                "description": "Optional. Filter for messages containing at least one attachment. Note: This field is under development and may not be supported in all environments yet.",
+                "description": "Optional. Filter for messages containing at least one attachment.",
                 "type": "boolean"
               },
               "hasLink": {
@@ -443,7 +443,7 @@
               },
               "quotedMessageMetadata": {
                 "$ref": "#/$defs/QuotedMessageMetadata",
-                "description": "Output only. Information about an original message that is quoted or forwarded in this message. Note: This field is under development and may not be present in all environments yet.",
+                "description": "Output only. Information about an original message that is quoted or forwarded in this message.",
                 "readOnly": true
               },
               "reactionSummaries": {
@@ -871,7 +871,7 @@
               },
               "quotedMessageMetadata": {
                 "$ref": "#/$defs/QuotedMessageMetadata",
-                "description": "Output only. Information about an original message that is quoted or forwarded in this message. Note: This field is under development and may not be present in all environments yet.",
+                "description": "Output only. Information about an original message that is quoted or forwarded in this message.",
                 "readOnly": true
               },
               "reactionSummaries": {

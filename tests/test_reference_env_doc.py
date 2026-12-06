@@ -119,6 +119,11 @@ def test_models_json_pins_thinking_off_sampling_params_and_trial_seeds():
         "thinkingFormat": "openrouter",
         "supportsStrictMode": True,
         "sendSessionAffinityHeaders": True,
+        "openRouterRouting": {
+            "only": ["alibaba"],
+            "allow_fallbacks": False,
+            "require_parameters": True,
+        },
     }
     assert qwen4_model["samplingParams"] == {
         "temperature": 0.7,

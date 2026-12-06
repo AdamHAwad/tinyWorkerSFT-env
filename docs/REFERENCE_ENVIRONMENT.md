@@ -1,10 +1,15 @@
 # tweval v1 Reference Environment
 
 <!-- Generated from src/tweval/env.py (`uv run tw env doc --write`). Do not hand-edit. -->
-Fingerprint (SHA-256): `805db6f9ea2b2920fbb507facdcde6cd2aff0a2bb1551309138202508e806bea`
+Fingerprint (SHA-256): `c2479aa7701584aa454ec0186f00e09df7dea3b0e2b5a5d4eda6c222afc3b4f2`
 
 ## Tool Definitions
-The 93 tools in `contract/tools/`, served verbatim. Contract SHA-256: `355dbb12a4b9f9be9f81d4a5f4d744ffbedba643118905a202f24f51ba7b0bbe`. The fingerprint above covers it, so two runs are comparable only on the same capture.
+93 tools from the 9 Google Workspace MCP servers that Google lists as generally available (`contract/servers.json`). Google's text is stored as captured in `contract/tools/`. What the model is shown is that text with the three largest descriptions shortened by the rules in `contract/trim/`. A rule only deletes: the request types it names keep Google's full text, every other request type keeps Google's first line, and nothing is reworded. No tool is larger than 16,000 characters (description plus input definition). The mock serves the shortened definitions. Against Google's real servers the same rules are applied by the proxy (`tw proxy serve`), so use it whenever the model talks to Google directly.
+
+- Shown to the model, SHA-256: `5b01403ab4c9a25b286fc7375c92c68225eae80b50011f8a1071d8370129e7f4`
+- Google's originals, SHA-256: `0fdf13a90b3e984afeb1c8b636c0a87317c95a351d56e8d577643f3c57789177`
+
+The fingerprint above covers both, so two runs are comparable only on the same capture and the same rules.
 
 ## Pi 1.7.0 CLI & Settings
 Spawned with the fixed empty working directory `/tmp/tweval-cwd` (Pi appends it to the system prompt as `<cwd>`).
@@ -149,7 +154,14 @@ Recommended `llama-server`: `llama-server -m /path/to/LFM3-1.7B-Q4_K_M.gguf --al
           "compat": {
             "thinkingFormat": "openrouter",
             "supportsStrictMode": true,
-            "sendSessionAffinityHeaders": true
+            "sendSessionAffinityHeaders": true,
+            "openRouterRouting": {
+              "only": [
+                "alibaba"
+              ],
+              "allow_fallbacks": false,
+              "require_parameters": true
+            }
           }
         }
       ]

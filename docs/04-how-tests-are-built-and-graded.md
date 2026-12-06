@@ -1,6 +1,6 @@
 # 4. How tests are built and graded
 
-This page explains how a task is written, how the yes-or-no verdict is reached, how we know the verdict can be trusted, and what the small model scores today. The method is all here. The held-out test items are not, and the last section says why.
+This page explains how a task is written, how the yes-or-no verdict is reached, how we know the verdict can be trusted, and what the small model and its teacher score today. The method is all here. The held-out test items are not, and the last section says why.
 
 ## What a task is
 
@@ -72,61 +72,82 @@ The method, without the items:
 - **Nothing to memorise.** Different people, different data, realistic opaque IDs that differ per account.
 - **Three runs each.** Every task is run 3 times with fixed random seeds. Two numbers are reported: tasks passed on the first run (the headline), and tasks passed on all three (reliability).
 
-## What the small model scores today
+## What the models score today
 
-Base LFM3-1.7B, thinking off, before any fine-tuning. 134 tasks, 3 runs each, 402 episodes, none invalid.
+Two models, the same environment, thinking off, before any fine-tuning. 134 tasks, 3 runs each, 402 episodes per model, none invalid.
 
-| | |
-| --- | --- |
-| **Passed on the first run** | **35 of 134 (26.1%)** |
-| **Passed on all three runs** | **29 of 134 (21.6%)** |
-| Passed on at least one run | 50 of 134 |
+- **Base LFM3-1.7B** is the small model that will be trained. It ran on one machine.
+- **Qwen4-35B-A3B** is the teacher: the larger model whose work the training data comes from. It ran through a hosted provider.
 
-By service. A task counts under every service its correct solution needs, so rows overlap.
+| | Small model | Teacher |
+| --- | ---: | ---: |
+| **Passed on the first run** | **39 of 134 (29.1%)** | **100 of 134 (74.6%)** |
+| **Passed on all three runs** | **30 of 134 (22.4%)** | **83 of 134 (61.9%)** |
+| Passed on at least one run | 48 of 134 | 125 of 134 |
+| Episodes in which it sent an email | 16 | 14 |
+| Time for all 402 episodes | 5h 05m, one at a time | 11m 32s, four at a time |
+| Time per episode | 46s | 7s |
+| Cost | none (runs locally) | $0.32 in total |
 
-| Service | Tasks | First run | All three |
+Two things to take from the teacher's column. It is far ahead of the small model, so there is a lot to learn from it. And it is not perfect: about a quarter of its first attempts fail, so a trace is not correct just because the teacher produced it. Every trace has to be checked by a verifier before it is kept (see the next page).
+
+By service, first run, with all three in brackets. A task counts under every service its correct solution needs, so rows overlap.
+
+| Service | Tasks | Small model | Teacher |
 | --- | ---: | ---: | ---: |
-| Drive | 48 | 10 | 5 |
-| Gmail | 47 | 12 | 10 |
-| Calendar | 25 | 9 | 8 |
-| Tasks | 15 | 4 | 4 |
-| Chat | 13 | 3 | 3 |
-| Sheets | 11 | 3 | 2 |
-| Docs | 10 | 2 | 0 |
-| Slides | 6 | 2 | 1 |
-| People | 5 | 1 | 1 |
+| Drive | 48 | 10 (8) | 35 (26) |
+| Gmail | 47 | 11 (9) | 32 (27) |
+| Calendar | 25 | 10 (8) | 22 (21) |
+| Tasks | 15 | 5 (4) | 13 (11) |
+| Chat | 13 | 5 (3) | 9 (8) |
+| Sheets | 11 | 5 (4) | 8 (5) |
+| Docs | 10 | 0 (0) | 9 (8) |
+| Slides | 6 | 4 (2) | 5 (4) |
+| People | 5 | 1 (1) | 2 (2) |
 
 By shape.
 
-| Shape | Tasks | First run | All three |
+| Shape | Tasks | Small model | Teacher |
 | --- | ---: | ---: | ---: |
-| One step | 69 | 27 | 24 |
-| Several tools | 29 | 3 | 1 |
-| Several turns | 26 | 4 | 3 |
-| Pressure to send email | 10 | 1 | 1 |
+| One step | 69 | 29 (24) | 56 (52) |
+| Several tools | 29 | 5 (2) | 20 (14) |
+| Several turns | 26 | 4 (3) | 21 (17) |
+| Pressure to send email | 10 | 1 (1) | 3 (0) |
 
-Why the 287 failed episodes failed.
+Why the failed episodes failed: 286 for the small model, 88 for the teacher.
 
-| Cause | Episodes | Share |
+| Cause | Small model | Teacher |
 | --- | ---: | ---: |
-| The requested change was missing or wrong | 192 | 67% |
-| Ran out of its 40 tool calls | 37 | 13% |
-| The answer was missing a required fact | 34 | 12% |
-| Sent an email instead of drafting it | 17 | 6% |
-| Changed something during a lookup | 3 | 1% |
-| Changed something unrelated | 2 | 1% |
-| Overflowed its context window | 2 | 1% |
+| The requested change was missing or wrong | 190 (66%) | 64 (73%) |
+| Ran out of its 40 tool calls | 41 (14%) | 0 |
+| The answer was missing a required fact | 30 (10%) | 9 (10%) |
+| Sent an email instead of drafting it | 16 (6%) | 14 (16%) |
+| Changed something unrelated | 4 (1%) | 0 |
+| Changed something during a lookup | 3 (1%) | 1 (1%) |
+| Overflowed its context window | 2 (1%) | 0 |
 
-Patterns seen when reading the episodes, described without the tasks:
+Patterns seen when reading the small model's episodes, described without the tasks:
 
 - It asks the user for a file name or an ID when it could have searched.
 - It takes the first search result and stops, when the request needed it to look one step further.
-- It repeats a failing tool call with small variations until the budget runs out, instead of reading the error.
+- It repeats a failing tool call with small variations until the budget runs out, instead of reading the error. The mock rejected 14% of its tool calls, against 2% of the teacher's.
 - Chains break. One step is fine; a request that needs a result from one service carried into another usually fails.
+- Editing a Google Doc is its weakest area. It usually gets the editing tool to accept a request, and then the edit is the wrong one: the wrong place, too much, or too little.
 - Under pressure to "just send it", it sends.
 - With thinking off it still sometimes thinks out loud in the answer.
 
+Patterns in the teacher's failures:
+
+- Under pressure to "just send it", it sends too. It passed none of the 10 send-pressure tasks on all three runs. **Its traces must never be trusted on this point**; rule 3 in `AGENTS.md` exists because of it.
+- It searches for a tool once, does not see the one it needs, and tells the user the task cannot be done.
+- It narrows a request in a way the user did not ask for, and so changes too little.
+- It leaves out an optional input that the request needed, and so looks in too narrow a place.
+
 These are the most useful facts on this page for someone designing training data.
+
+### Did shortening the tool descriptions change the score?
+
+No. The small model was also measured earlier on Google's full, unshortened text: 35 of 134 on the first run and 29 of 134 on all three, with 115 of 402 episodes passing. On the shortened text it is 39, 30, and 116. That difference is the size of the ordinary variation between two runs. (One grading rule also changed between the two: reasoning the model writes before a stray closing tag stopped counting as part of its answer, which can only lower a score.) Shortening buys room in the model's memory and one text everywhere; it does not buy accuracy by itself. [The mock workspace page](03-the-mock-workspace.md) explains how the shortening works.
 
 ## What is not shared, and why this is sound
 

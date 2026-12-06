@@ -1,0 +1,14 @@
+{
+  "update_doc": {
+    "describe_in_full": [
+      "replaceAllText",
+      "insertText",
+      "updateTextStyle",
+      "createParagraphBullets",
+      "updateParagraphStyle",
+      "deleteContentRange",
+      "insertTable",
+      "insertComment"
+    ]
+  }
+}

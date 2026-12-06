@@ -1,0 +1,31 @@
+{
+  "update_spreadsheet": {
+    "describe_in_full": [
+      "updateSheetProperties",
+      "updateDimensionProperties",
+      "repeatCell",
+      "addSheet",
+      "deleteSheet",
+      "copyPaste",
+      "mergeCells",
+      "unmergeCells",
+      "updateBorders",
+      "clearBasicFilter",
+      "deleteDimension",
+      "duplicateSheet",
+      "findReplace",
+      "insertDimension",
+      "moveDimension",
+      "addConditionalFormatRule",
+      "deleteConditionalFormatRule",
+      "sortRange",
+      "setDataValidation",
+      "setBasicFilter",
+      "autoResizeDimensions",
+      "addChart",
+      "trimWhitespace",
+      "deleteDuplicates",
+      "insertComment"
+    ]
+  }
+}

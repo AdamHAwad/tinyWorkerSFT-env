@@ -12,7 +12,7 @@ To train and test a model like that you cannot let it loose on real accounts. So
 
 | Piece | Plain meaning |
 | --- | --- |
-| **The contract** (`contract/`) | The exact list of 93 tools Google offers an AI assistant, copied word for word from Google's servers. |
+| **The contract** (`contract/`) | The exact list of 93 tools Google offers an AI assistant, copied word for word from Google's servers. Three descriptions are too long for a small model, so those are shown with part of Google's text deleted, the same everywhere. |
 | **The mock** (`src/tweval/mock/`) | A pretend Google that runs on your laptop. It offers the same 93 tools and remembers what was done, so "create a draft" really leaves a draft behind. |
 | **Worlds** (`worlds/`) | A made-up person's account at one moment: their mail, calendar, files, chats. Written as plain text files. One example ships here. |
 | **The agent setup** (`src/tweval/env.py`) | The exact way the assistant program (Pi) is started and what it is told. Training and testing must use the same one. |
@@ -51,7 +51,7 @@ uv run tw play <task_id>      # task ids are the `id=` values in the example mod
 2. [docs/02-one-episode-step-by-step.md](docs/02-one-episode-step-by-step.md): one request, followed from the moment it is typed to the verdict.
 3. [docs/03-the-mock-workspace.md](docs/03-the-mock-workspace.md): how the pretend Google works.
 4. [docs/world-format.md](docs/world-format.md): how to write a world.
-5. [docs/04-how-tests-are-built-and-graded.md](docs/04-how-tests-are-built-and-graded.md): how a task is written, how it is graded, and what the small model scores today.
+5. [docs/04-how-tests-are-built-and-graded.md](docs/04-how-tests-are-built-and-graded.md): how a task is written, how it is graded, and what the small model and its teacher score today.
 6. [docs/05-building-the-training-environment.md](docs/05-building-the-training-environment.md): what "the same environment" means for training, and how to design training data that makes the model useful, not just high-scoring.
 7. [docs/glossary.md](docs/glossary.md): every term, one or two lines each.
 

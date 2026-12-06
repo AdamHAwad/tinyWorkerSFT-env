@@ -6,7 +6,7 @@ Every term used in this repository, in one or two plain sentences. Listed alphab
 
 **Audit log.** The mock's record of every tool call in an episode: which tool, which inputs, and whether it failed. Verifiers use it for the few rules about what was called (for example, that no email was sent).
 
-**Contract.** Our exact copy of Google's tool definitions, in `contract/`. "Contract" because it is what both sides agree a tool looks like.
+**Contract.** Our exact copy of Google's tool definitions, in `contract/`. "Contract" because it is what both sides agree a tool looks like. It has two layers: Google's text as captured (upstream), and that text with over-long descriptions trimmed, which is what the model is shown (served).
 
 **Deferred tools.** Tools that are not shown to the model up front. The model starts with one search tool and loads the others when it needs them.
 
@@ -50,6 +50,10 @@ Every term used in this repository, in one or two plain sentences. Listed alphab
 
 **Pi.** The harness used here, version 1.7.0.
 
+**Proxy.** A small program between the harness and Google's real servers. It passes everything through and shortens the tool list the same way the mock does, so the model sees the same tool text in real use as in training. Started with `uv run tw proxy serve`.
+
+**Probe.** One of a small set of tasks (ids starting with `probe_`) used to check that a model can form calls to the big editing tools from their descriptions. Run them when a description or a trim rule changes.
+
 **Reply.** The normal message the model writes to the user when it has finished calling tools.
 
 **Schema.** A precise description of the shape of some data: which fields exist, which are required, and what type each is. Every tool has one for its inputs and one for its outputs.
@@ -83,6 +87,8 @@ Every term used in this repository, in one or two plain sentences. Listed alphab
 **Tool call.** The model's request to run a tool: the tool's name and the inputs.
 
 **Trace.** A recording of a whole episode as the model saw it: the instructions, the requests, every tool call and result, and the replies. Successful teacher traces are the training data.
+
+**Trim.** A rule that shortens the description of a tool too long for a small model. It keeps Google's full text for the request types it names and Google's first line for the rest. It only deletes lines; it never rewords anything. The rules live in `contract/trim/`.
 
 **Trial.** One of the repeated runs of the same task. The test runs each task three times.
 

@@ -230,7 +230,8 @@ def build_server(
     exists yet, so the tool list always matches Google's. `handlers` maps tool name to
     behaviour; a name that is not in the contract is a programming error.
     """
-    specs = contract.tools(server_key)
+    # Served definitions: Google's, with over-long text shortened (see tweval.contract).
+    specs = contract.served_tools(server_key)
     unknown = set(handlers) - {spec["name"] for spec in specs}
     if unknown:
         raise KeyError(f"{server_key} handlers for tools not in the contract: {sorted(unknown)}")

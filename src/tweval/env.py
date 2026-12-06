@@ -121,6 +121,8 @@ MODEL_SPECS: dict[str, ModelSpec] = {
         sampling_params={"temperature": 0.1, "top_p": 1.0, "top_k": 50, "repeat_penalty": 1.1},
         default_concurrency=1,
     ),
+    # There is deliberately no hosted LFM entry. OpenRouter's only LFM3-1.7B endpoint makes
+    # reasoning mandatory ("cannot be disabled"), and thinking is off for every model here.
     "qwen4": ModelSpec(
         alias="qwen4",
         provider="openrouter",
@@ -134,6 +136,14 @@ MODEL_SPECS: dict[str, ModelSpec] = {
             "thinkingFormat": "openrouter",
             "supportsStrictMode": True,
             "sendSessionAffinityHeaders": True,
+            # OpenRouter would otherwise spread requests over hosts that serve this model at
+            # different precisions (4-bit to 16-bit). One host, the model's maker, no fallback:
+            # the same weights for every request, and a failure instead of a silent switch.
+            "openRouterRouting": {
+                "only": ["alibaba"],
+                "allow_fallbacks": False,
+                "require_parameters": True,
+            },
         },
         sampling_params={"temperature": 0.7, "top_p": 0.8, "top_k": 20, "presence_penalty": 1.5},
         default_concurrency=4,
@@ -244,7 +254,11 @@ def write_episode_agent_dir(
 
 def environment_manifest() -> dict[str, Any]:
     return {
+        # What the model is shown (Google's definitions with over-long text trimmed), and
+        # what Google publishes. See tweval.contract.
         "contract_sha256": contract.contract_hash(),
+        "contract_upstream_sha256": contract.upstream_hash(),
+        "tool_budget_chars": contract.TOOL_BUDGET_CHARS,
         "pi_version": PI_VERSION,
         "pi_static_flags": list(PI_STATIC_FLAGS),
         "pi_working_directory": str(PI_WORKING_DIRECTORY),
@@ -276,9 +290,20 @@ def render_reference_environment_md() -> str:
         f"<!-- Generated from src/tweval/env.py (`uv run tw env doc --write`). Do not hand-edit. -->\n"
         f"Fingerprint (SHA-256): `{environment_fingerprint()}`\n\n"
         f"## Tool Definitions\n"
-        f"The {len(contract.qualified_names())} tools in `contract/tools/`, served verbatim. "
-        f"Contract SHA-256: `{contract.contract_hash()}`. "
-        f"The fingerprint above covers it, so two runs are comparable only on the same capture.\n\n"
+        f"{len(contract.qualified_names())} tools from the {len(contract.servers())} Google Workspace "
+        f"MCP servers that Google lists as generally available (`contract/servers.json`). "
+        f"Google's text is stored as captured in `contract/tools/`. What the model is shown is that "
+        f"text with the three largest descriptions shortened by the rules in `contract/trim/`. "
+        f"A rule only deletes: the request types it names keep Google's full text, every other "
+        f"request type keeps Google's first line, and nothing is reworded. No tool is larger than "
+        f"{contract.TOOL_BUDGET_CHARS:,} characters (description plus input definition). "
+        f"The mock serves the shortened definitions. Against Google's real servers the same "
+        f"rules are applied by the proxy (`tw proxy serve`), so use it whenever the model "
+        f"talks to Google directly.\n\n"
+        f"- Shown to the model, SHA-256: `{contract.contract_hash()}`\n"
+        f"- Google's originals, SHA-256: `{contract.upstream_hash()}`\n\n"
+        f"The fingerprint above covers both, so two runs are comparable only on the same capture "
+        f"and the same rules.\n\n"
         f"## Pi {PI_VERSION} CLI & Settings\n"
         f"Spawned with the fixed empty working directory `{PI_WORKING_DIRECTORY}` (Pi appends it to the system prompt as `<cwd>`).\n"
         f"```bash\n{cli}\n```\n```json\n{json.dumps(PI_SETTINGS, indent=2)}\n```\n\n"

@@ -20,6 +20,7 @@ from typing import Any, Literal, NamedTuple, Self
 import httpx
 from dotenv import dotenv_values
 
+from tweval import contract, costs
 from tweval import env as ref_env
 from tweval.mock.app import EpisodeStore, MockHost, WorldFactory
 from tweval.state import AuditEntry, SymbolTable, WorkspaceState
@@ -179,6 +180,7 @@ class EpisodeRecord:
     attempt: int = 1
     artifact_path: str = ""
     rendered_prompts: list[str] = field(default_factory=list)
+    cost_usd: float = 0.0  # estimated from token counts and the provider's listed prices
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -278,13 +280,21 @@ class PiRpcClient:
         max_tool_calls: int = ref_env.MAX_TOOL_CALLS_PER_EPISODE,
         turn_timeout: float = ref_env.TURN_INFRA_TIMEOUT_SECONDS,
         abort_timeout: float = 30.0,
+        context_window: int | None = None,
     ) -> dict[str, Any]:
-        """Send one prompt and wait strictly for `agent_settled`."""
+        """Send one prompt and wait strictly for `agent_settled`.
+
+        `context_window` is the model's limit as the reference environment defines it. A
+        server on this machine refuses a longer request by itself. A hosted copy of the same
+        model may accept far more, so the limit is enforced here too: a request longer than
+        the window ends the episode as a context overflow, wherever the model runs.
+        """
         self._seq += 1
         req_id = f"turn-{self._seq}"
         await self._write({"id": req_id, "type": "prompt", "message": message})
         seen_calls: set[str] = set()
         calls, aborted, budget_hit, leak_err, prov_err = 0, False, False, None, None
+        overflow: str | None = None
         last_msg: dict[str, Any] | None = None
         last_text, tokens = "", dict.fromkeys(_TOKEN_KEYS, 0)
         deadline = time.monotonic() + turn_timeout
@@ -345,12 +355,21 @@ class PiRpcClient:
                             tokens[k] += int(u.get(k, 0) or 0)
                         tokens["reasoning"] += _reasoning_tokens(u)
                         tokens["total"] += int(u.get("totalTokens", u.get("total", 0)) or 0)
+                        sent = sum(int(u.get(k, 0) or 0) for k in ("input", "cacheRead"))
+                        if context_window and sent > context_window and overflow is None:
+                            overflow = (
+                                f"context_overflow: a request of {sent} tokens exceeds the "
+                                f"{context_window}-token context window"
+                            )
+                            await _abort_once()
                     last_text = _assistant_text(msg) or last_text
             elif rtype == "auto_retry_end" and rec.get("success") is False:
                 prov_err = str(rec.get("finalError") or "auto_retry_failed")
             elif rtype == "agent_settled":
                 if prov_err is None and last_msg and last_msg.get("stopReason") == "error":
                     prov_err = str(last_msg.get("errorMessage") or "assistant error")
+                if overflow is not None:
+                    return _done(leak_err, overflow)
                 if budget_hit:
                     return _done(leak_err)
                 if prov_err and is_context_overflow_error(prov_err):
@@ -398,6 +417,7 @@ async def run_episode(
     run_dir: Path | None = None,
     command_override: Sequence[str] | None = None,
     on_system_prompt: Callable[[str, str], None] | None = None,
+    pricing: costs.Pricing | None = None,
 ) -> EpisodeRecord:
     """Run one single- or multi-turn episode against a live MockHost."""
     rseed = seed if seed is not None else ref_env.trial_seed(trial)
@@ -442,6 +462,7 @@ async def run_episode(
                     for idx, turn_prompt in enumerate(rendered_prompts):
                         kw_t = {"prior_tool_calls": total_calls, "max_tool_calls": max_tool_calls}
                         kw_t.update({"turn_timeout": turn_timeout, "abort_timeout": abort_timeout})
+                        kw_t["context_window"] = model_spec.context_window
                         res = await client.run_turn(turn_prompt, **kw_t)
                         total_calls += res["tool_calls"]
                         replies.append(res["reply"])
@@ -522,7 +543,7 @@ async def run_episode(
     h1 = (task.id, task.persona, task.task_type, trial, rseed, status, passed, failure_reason, err)
     h2 = (total_calls, wall, len(replies), final_reply, replies, tokens, breach)
     h3 = (model_spec.model_id, model_spec.provider, attempt, art_rel, rendered_prompts)
-    return EpisodeRecord(*h1, *h2, *h3)
+    return EpisodeRecord(*h1, *h2, *h3, cost_usd=round(costs.episode_cost(tokens, pricing), 6))
 
 
 def regrade_run(
@@ -576,6 +597,46 @@ def regrade_run(
     if raise_on_mismatch and mismatches:
         raise ValueError(f"Regrade mismatch in {run_dir}: {len(mismatches)}/{checked} diverged")
     return rep
+
+
+def _billed_delta(before: float | None, after: float | None) -> float | None:
+    return None if before is None or after is None else max(0.0, after - before)
+
+
+def _timing_and_cost(
+    records: Sequence[EpisodeRecord],
+    previous: Mapping[str, Any],
+    *,
+    elapsed: float,
+    pricing: costs.Pricing | None,
+    billed: float | None,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """The time and money a run took, added up across the invocations that produced it.
+
+    `elapsed_seconds` is wall-clock time with episodes running side by side. `episode_seconds`
+    is the sum over episodes, which is what the same work would take one episode at a time.
+    Every attempt counts, including ones that were invalid and rerun: they were paid for.
+    """
+    old_time, old_cost = previous.get("timing") or {}, previous.get("cost") or {}
+    old_billed = old_cost.get("billed_usd")
+    if billed is None:
+        billed_total = old_billed
+    else:
+        billed_total = round((old_billed or 0.0) + billed, 6)
+    timing = {
+        "elapsed_seconds": round(float(old_time.get("elapsed_seconds") or 0.0) + elapsed, 1),
+        "episode_seconds": round(sum(r.wall_ms for r in records) / 1000, 1),
+        "attempts": len(records),
+    }
+    cost = {
+        "currency": "USD",
+        "estimated_usd": round(sum(r.cost_usd for r in records), 6),
+        "billed_usd": billed_total,
+        "price_per_million_tokens": pricing.per_million()
+        if pricing is not None
+        else old_cost.get("price_per_million_tokens"),
+    }
+    return timing, cost
 
 
 def _totals(m: Any) -> dict[str, Any]:
@@ -671,6 +732,13 @@ async def run_suite(
         if not ((p := existing.get((t.id, tr))) and p.status in ("pass", "fail"))
     ]
     lock, sem = asyncio.Lock(), asyncio.Semaphore(conc)
+    prev_summary: dict[str, Any] = {}
+    if resume_dir is not None and summary_path.is_file():
+        prev_summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    pricing = costs.fetch_pricing(spec.provider, spec.model_id) if queue else None
+    api_key = build_subprocess_env(spec).get("OPENROUTER_API_KEY")
+    billed_before = costs.key_usage_usd(spec.provider, api_key) if queue else None
+    clock_started = time.monotonic()
 
     if queue:
         with MockHost(store=EpisodeStore(world_factory=world_factory)) as host:
@@ -679,6 +747,7 @@ async def run_suite(
             ep_kw.update({"turn_timeout": turn_timeout, "abort_timeout": abort_timeout})
             ep_kw.update({"run_dir": target_dir, "command_override": command_override})
             ep_kw["on_system_prompt"] = lambda p, txt: rendered_sys.setdefault(p, txt)
+            ep_kw["pricing"] = pricing
 
             async def _one(task: TaskDef, trial: int, start_attempt: int) -> None:
                 for offset in range(1 + max(0, max_invalid_retries)):
@@ -723,7 +792,18 @@ async def run_suite(
     summary["rendered_system_prompts"] = dict(sorted(rendered_sys.items()))
     summary["environment_fingerprint"] = ref_env.environment_fingerprint()
     summary["environment_manifest"] = ref_env.environment_manifest()
+    # Recorded so that a resumed run cannot quietly switch between the two.
+    summary["untrimmed"] = not contract.trimming_enabled()
     summary["totals"] = totals
+    summary["timing"], summary["cost"] = _timing_and_cost(
+        records,
+        prev_summary,
+        elapsed=time.monotonic() - clock_started if queue else 0.0,
+        pricing=pricing,
+        billed=_billed_delta(billed_before, costs.key_usage_usd(spec.provider, api_key))
+        if queue
+        else None,
+    )
     raw_sum = json.dumps(summary, indent=2, ensure_ascii=False) + "\n"
     summary_path.write_text(raw_sum, encoding="utf-8")
     return records, summary

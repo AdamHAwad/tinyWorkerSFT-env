@@ -64,8 +64,19 @@ def tasks_for_persona(persona: str) -> tuple[TaskDef, ...]:
 
 
 def select_tasks(selectors: Sequence[str] | None = None) -> list[TaskDef]:
-    """Filter tasks by exact task IDs or persona names (all tasks if omitted)."""
+    """Filter tasks by task ID, ID prefix, or persona name (all tasks if omitted).
+
+    A selector ending in `*` matches every task whose ID starts with what comes before it,
+    so `probe_*` selects the probe tasks.
+    """
     if not selectors:
         return list(ALL_TASKS)
     wanted = {s.strip() for s in selectors if s.strip()}
-    return [task for task in ALL_TASKS if task.id in wanted or task.persona in wanted]
+    prefixes = tuple(s[:-1] for s in wanted if s.endswith("*"))
+    return [
+        task
+        for task in ALL_TASKS
+        if task.id in wanted
+        or task.persona in wanted
+        or (prefixes and task.id.startswith(prefixes))
+    ]

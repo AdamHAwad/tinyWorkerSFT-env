@@ -1,0 +1,30 @@
+ref: localisation_tracker
+title: Saltwind Localisation Tracker
+parent: "@folder:saltwind_production"
+shared_drive: "@shared_drive:studio_drive"
+owner: jiayi@kopicatgames.sg
+created_time: "2028-06-19T09:45:00+08:00"
+modified_time: "2028-08-11T17:00:00+08:00"
+description: One tab per language. Lingua Loop delivers each language in batches.
+tabs:
+  - ref: japanese
+    title: Japanese
+    frozen_row_count: 1
+    rows:
+      - ["Batch", "Words", "Stage", "Delivery", "Notes"]
+      - ["Batch 1", 9800, "Delivered", "2028-07-28", "Proofing found 31 fixes, all applied"]
+      - ["Batch 2", 11400, "Translation", "2028-08-25", "Port names: 14 characters at most"]
+  - ref: korean
+    title: Korean
+    frozen_row_count: 1
+    rows:
+      - ["Batch", "Words", "Stage", "Delivery", "Notes"]
+      - ["Batch 1", 9800, "Proofing", "2028-08-18", ""]
+      - ["Batch 2", 11400, "Translation", "2028-09-01", ""]
+  - ref: simplified_chinese
+    title: Simplified Chinese
+    frozen_row_count: 1
+    rows:
+      - ["Batch", "Words", "Stage", "Delivery", "Notes"]
+      - ["Batch 1", 9800, "Proofing", "2028-08-18", "Proofing is done by the Shanghai team"]
+      - ["Batch 2", 11400, "Not started", "2028-09-08", ""]

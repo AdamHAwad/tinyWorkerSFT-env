@@ -20,7 +20,7 @@ The program around the model is the **harness**. Ours is called **Pi**. Think of
 
 Google publishes official servers that offer Workspace actions to AI assistants: 9 servers (Gmail, Drive, Calendar, Tasks, Sheets, Chat, Slides, People, Docs) with 93 tools between them. They speak a common language for offering tools to AI models called **MCP** (Model Context Protocol). Any harness that speaks MCP can connect to them.
 
-The exact wording of those 93 tools matters a great deal. The description of a tool is the only thing the model knows about it. A model trained on one wording and tested on another is being tested on something it never saw. So we copy Google's definitions exactly, and we call that copy the **contract**.
+The exact wording of those 93 tools matters a great deal. The description of a tool is the only thing the model knows about it. A model trained on one wording and tested on another is being tested on something it never saw. So we copy Google's definitions exactly, and we call that copy the **contract**. Three of them are far too long for a small model to read, so those are shown to the model with part of Google's text deleted (a **trim**), and the same shortened form is used everywhere: in training, in testing, and in real use.
 
 ## Why we need a pretend Google
 

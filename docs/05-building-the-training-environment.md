@@ -22,7 +22,8 @@ Everything the model can see or feel has to match the test environment. Concrete
 
 | What | Where it is defined | Why it matters |
 | --- | --- | --- |
-| The 93 tool definitions, word for word | `contract/` | The description is all the model knows about a tool. |
+| The 93 tool definitions as the model is shown them: Google's text, with the three largest descriptions trimmed by deletion | `contract/tools/` plus the rules in `contract/trim/` | The description is all the model knows about a tool. Training on the long version and running on the short one (or the reverse) means reading text it has never seen. |
+| The same trimmed text when talking to the real Google | the proxy, `uv run tw proxy serve` | Google's servers send the long originals. The proxy shortens them the same way the mock does. |
 | How tools are found: one `tool_search` tool first, everything else loaded on demand | `env.py` (`exposure: deferred`) | A model that never practised searching for tools will not do it. |
 | The harness and how it is started: Pi 1.7.0 and its exact options | `env.py` (`build_pi_command`) | The harness decides how tools and results are shown to the model. |
 | The system prompt, including what it leaves out (no user name or email) | `env.py` (`SYSTEM_PROMPT_TEMPLATE`) | It is the first thing the model reads in every episode. |
@@ -43,6 +44,7 @@ If parity fails, traces generated here were not generated in the test environmen
 
 ## Part 2. What may differ
 
+- **Where the tools come from.** Testing and trace generation use the mock. Real use goes to Google through the proxy. The model sees identical tool text in both.
 - **The model doing the work.** Testing runs the small student. Trace generation runs the big teacher (`qwen4` in `env.py`, with its own sampling settings). Same harness, same tools, different model.
 - **How many times each task is run**, and which random seeds.
 - **Everything about the content**: see the next part.
