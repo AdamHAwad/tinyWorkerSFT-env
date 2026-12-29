@@ -1,0 +1,12 @@
+#!/bin/sh
+# Keep site startup files, ambient model settings and login credentials out of the process.
+set -eu
+here=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P)
+python=${SYNTH_PYTHON:-"$here/../.venv/bin/python"}
+if [ ! -x "$python" ]; then
+    echo "Use an existing env virtualenv or set SYNTH_PYTHON to its absolute Python path." >&2
+    exit 2
+fi
+exec env -i PATH=/usr/bin:/bin LC_ALL=C TZ=UTC \
+    SYNTH_NODE="$(command -v node || true)" SYNTH_PI="$(command -v pi || true)" \
+    "$python" -IBS "$here/bootstrap.py" "$@"

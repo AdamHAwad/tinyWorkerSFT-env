@@ -1,0 +1,14 @@
+# No generated data or local inputs in a handoff.
+/runs/
+/inbox/
+__pycache__/
+*.pyc
+*.jsonl
+*.xlsx
+*.csv
+*.sqlite*
+*.log
+.env*
+
+# The local handoff evidence and checker stay outside the proposed change.
+/review/
