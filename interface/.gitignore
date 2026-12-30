@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.venv/
+.tools/
+.pytest_cache/
+.ruff_cache/
+dist/
+runtime/
+.env*
+auth.json
+models.json
+*client_secret*.json
+outcomes-*.json

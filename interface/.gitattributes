@@ -1,0 +1,2 @@
+# Keep the upstream license notices byte-for-byte across platforms.
+portable/notices/*.txt -text whitespace=-space-before-tab
