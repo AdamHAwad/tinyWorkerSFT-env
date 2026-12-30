@@ -1,0 +1,6 @@
+#!/bin/sh
+# The calling process supplies a clean, short-lived HOME and Pi directory.
+set -eu
+unset CDPATH
+here=$(cd -P -- "$(/usr/bin/dirname -- "$0")" && pwd -P)
+exec "$here/node" --no-global-search-paths "$here/pi/dist/bundle/cli.js" "$@"

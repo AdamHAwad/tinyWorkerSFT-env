@@ -1,5 +1,9 @@
 # tinyWorker environment
 
+**Try tinyWorker in chat** · [Download for macOS, Windows or Linux](https://github.com/AdamHAwad/tinyWorkerSFT-env/releases/latest) · [Setup and privacy](interface/README.md)
+
+The desktop packages include Pi and start with a fictional Workspace. Try the local sample for free or enter your own OpenRouter key in the model picker. Connecting a Google account is optional.
+
 The place where a small AI model practises doing real Google Workspace work, and where we check whether it did the work.
 
 This repository is the **environment only**. It is exported from the private eval repository, which also holds a held-out test set. None of that test set is here: not its people, not their data, not its prompts, not its checks.

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>tinyWorker · Chat</title>
+  <link rel="icon" href="/mark.svg">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="/mark.svg" alt="" width="28" height="28"><span>tinyWorker</span></div>
+    <button id="workspace" class="chip" aria-haspopup="dialog"><i class="dot"></i><span id="workspaceLabel">Mock workspace</span><i data-icon="down"></i></button>
+    <div class="spacer"></div>
+    <button id="history" aria-label="Outcomes" title="Outcomes" aria-haspopup="dialog"><i data-icon="chart"></i><span>Outcomes</span><b id="count" hidden></b></button>
+    <button id="new" aria-label="New chat" title="New chat"><i data-icon="new"></i><span>New chat</span></button>
+  </header>
+  <div id="notice" role="status" hidden></div>
+  <main id="main" class="empty">
+    <section id="stream" aria-label="Conversation" tabindex="0" hidden>
+      <div class="column" id="chat"></div>
+    </section>
+    <div class="column" id="dock">
+      <div id="welcome">
+        <h1>What can I help with?</h1>
+      </div>
+      <div id="prepared" class="row" hidden><span></span><button id="leaveCell">Leave comparison</button></div>
+      <form id="composer">
+        <textarea id="prompt" autofocus rows="2" maxlength="16000" aria-label="Message" placeholder="Ask about your tasks, calendar, or mail…" autocomplete="off" spellcheck="false"></textarea>
+        <div class="row">
+          <button id="model" type="button" aria-haspopup="dialog"><i data-icon="model"></i><span id="modelLabel">Loading Pi…</span><i data-icon="down"></i></button>
+          <div class="spacer"></div>
+          <span id="working" role="status" hidden>Working</span>
+          <button id="send" type="submit" aria-label="Send" title="Send" disabled><i data-icon="up"></i></button>
+        </div>
+      </form>
+      <div id="examples">
+        <button data-prompt="List my open tasks"><i data-icon="check"></i>List my tasks</button>
+        <button data-prompt="What’s on my calendar this week?"><i data-icon="calendar"></i>Check my calendar</button>
+        <button data-prompt="Add a task: Pick up sketchbooks"><i data-icon="plus"></i>Add a task</button>
+      </div>
+      <div id="privacy"><span id="modeHint">Connecting to the local app…</span> <button id="setupLink" disabled>Use OpenRouter</button></div>
+    </div>
+  </main>
+
+  <dialog id="models" aria-labelledby="modelsTitle">
+    <div class="title"><h2 id="modelsTitle">Choose a model</h2><button aria-label="Close" data-close><i data-icon="x"></i></button></div>
+    <div class="body">
+      <details id="routerSetup">
+        <summary>Use OpenRouter</summary>
+        <label for="routerKey">OpenRouter API key</label>
+        <div class="row">
+          <input id="routerKey" type="password" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="routerNote" placeholder="Enter your key privately">
+          <button class="primary" id="useKey" disabled>Use in this tab</button>
+        </div>
+        <p id="routerNote" class="muted">The local app keeps the key in memory for this tab. Pi uses it only for OpenRouter. Other Pi profiles stay separate. Sending a message may cost money.</p>
+      </details>
+      <div id="routerActive" class="row spread" hidden><span>OpenRouter · Session key</span><button id="forgetKey" class="secondary">Forget key</button></div>
+      <p id="routerFeedback" role="status" class="muted"></p>
+      <input id="search" type="search" aria-label="Search models" autocomplete="off" placeholder="Find a provider or model" autofocus>
+      <div id="modelList"></div>
+      <p id="modelStatus" class="muted"></p>
+      <details id="providerHelp">
+        <summary>Other Pi providers and custom models</summary>
+        <p id="providerIntro">Run Pi in your terminal with the app’s separate profile. Replace PROVIDER with a Pi provider ID. Complete Pi’s sign-in or API key prompt there.</p>
+        <pre id="providerCommand">pi --agent-dir "$HOME/.config/tinyworker/pi" auth login PROVIDER</pre>
+        <p id="providerSetup">For custom or fine-tuned models, use Pi’s <code>models.json</code> in that folder. Use only trusted configuration. See the setup guide for an example. Return here and refresh.</p>
+        <p>Prompts and tool results go to the model you choose, even on a mock workspace. Provider charges may apply.</p>
+      </details>
+    </div>
+    <div class="actions"><small id="piLabel"></small><button id="refresh" class="secondary"><i data-icon="refresh"></i>Refresh models</button></div>
+  </dialog>
+  <dialog id="connections" aria-labelledby="connectionsTitle">
+    <div class="title"><h2 id="connectionsTitle">Workspace</h2><button data-close aria-label="Close"><i data-icon="x"></i></button></div>
+    <div class="body">
+      <div class="row"><h3>Mock workspace</h3><div class="spacer"></div><button class="secondary" id="useMock">Use mock</button></div>
+      <p>Fictional studio account. Each new chat starts with a fresh copy.</p>
+      <hr>
+      <h3>Live Google Workspace</h3>
+      <p id="googleHint"></p>
+      <div id="authorizing">
+        <div id="services"></div>
+        <details id="scopeInfo"><summary>Requested Google permissions</summary><pre id="scopeText"></pre></details>
+        <p>This opens Google in a new tab. Sign-in is temporary. The app asks before each tool call. Email changes are limited to drafts.</p>
+        <button class="primary" id="connect">Prepare sign-in</button>
+        <a class="button primary" id="signIn" target="_blank" rel="noreferrer noopener" hidden>Continue to Google ↗</a>
+      </div>
+      <div id="authorized" hidden>
+        <div id="access"></div>
+        <p>A check reads one page directly from Google and discards the contents. No model is involved.</p>
+        <p id="checkStatus" role="status"></p>
+        <div class="row"><button class="secondary" id="disconnect">Disconnect</button><div class="spacer"></div><button class="primary" id="useLive">Use live workspace</button></div>
+      </div>
+      <p class="error" role="alert" id="authError"></p>
+    </div>
+  </dialog>
+  <dialog id="review" aria-labelledby="reviewTitle">
+    <div class="title"><h2 id="reviewTitle">Outcomes</h2><button data-close aria-label="Close"><i data-icon="x"></i></button></div>
+    <div class="body">
+      <h3 id="rubric"></h3>
+      <p>One task per chat. Only the participant’s Yes counts as success. Partial work, clarification and unintended changes have no agreed rule yet. Choose Unsure when needed.</p>
+      <details id="comparison">
+        <summary>Set up a teacher and student comparison</summary>
+        <p>Use the same task numbers and starting conditions for each model. Keep tasks separately. Choose a cell to start a fresh chat. Nothing runs automatically.</p>
+        <div class="grid fields">
+          <label>Run code<input id="run" maxlength="24" autocomplete="off"></label>
+          <label>Participant code<input id="participant" maxlength="24" autocomplete="off"></label>
+          <label>Task number<input type="number" id="slot" min="1" max="20" value="1"></label>
+          <label>Tasks per cell<input type="number" id="slots" min="1" max="20" placeholder="1–20"></label>
+        </div>
+        <div id="cellList"></div>
+        <p>Use anonymous codes only. Give each checkpoint a distinct revision if a provider reuses a model ID. For a repeated run, choose another run code.</p>
+      </details>
+      <div class="row spread"><h3>By model and run</h3>
+        <label class="breakdown"><input type="checkbox" id="byParticipant"> Split by participant</label>
+        <label>Rate denominator
+          <select id="denominator"><option value="">Counts only</option></select>
+        </label>
+      </div>
+      <p>Each preview divides Yes by the selected denominator. Each recorded attempt has equal weight. Unstarted tasks are absent. Participant weighting and the final scoring policy remain open.</p>
+      <div id="summary"></div>
+      <h3>Individual attempts</h3>
+      <div id="outcomes"></div>
+      <p>Kept in this tab until reload. Files include anonymous codes, model and run details, counts and judgments. No messages or tool contents. Check identifiers before sharing.</p>
+      <div class="row wrap"><button class="secondary" id="import">Open outcomes file</button><input type="file" id="upload" accept=".json" hidden>
+        <button class="secondary" id="inspect">Review export</button><button id="clear">Clear outcomes</button></div>
+      <div id="preview" hidden><pre></pre><button class="primary" id="download">Download JSON</button></div>
+      <p role="alert" class="error" id="reviewError"></p>
+    </div>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="confirmTitle">
+    <div class="title"><h2 id="confirmTitle"></h2></div>
+    <div class="body"><p id="confirmText"></p><pre id="detail" hidden></pre></div>
+    <div class="actions"><button class="secondary" id="decline" autofocus>Cancel</button><button class="primary" id="allow">Continue</button></div>
+  </dialog>
+</body>
+</html>
