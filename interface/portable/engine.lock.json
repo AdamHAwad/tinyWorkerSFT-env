@@ -1,8 +1,13 @@
 {
-  "engineSha256": "985225651efc61fdc2793f73babd2aeec9a32a4642c266bf3c07f29f555862a4",
+  "engineSha256": "8f725257bcc15ed652ddcb24f3e824d31423fb66c60bca6cbef0aaaaa0980d67",
   "minimumNativeTarget": "13.5",
   "node": "24.24.0",
-  "nodeSha256": "3e4103a34a1bf38b0576db57a145a6f0233486e6a0fc2fb6efc4fae544c66505",
+  "nodeArchive": {
+    "filename": "node-v24.24.0-darwin-arm64.tar.xz",
+    "sha256": "b44dda7ea8b483f634fc68905757ce3f75f20a52467d748a12dfc364eb605960",
+    "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-arm64.tar.xz"
+  },
+  "nodeSha256": "83f766c7d54f39f0f8f99bf6ae4364c1db505399c2fb270155d3d975d2789c37",
   "pi": "1.7.0",
   "platform": "darwin-arm64",
   "python": "3.13.14",

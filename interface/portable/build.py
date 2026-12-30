@@ -17,6 +17,7 @@ import re
 import subprocess
 import sys
 import sysconfig
+import tarfile
 import tempfile
 import zipfile
 from importlib import metadata
@@ -29,6 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import bundle
 import workbench  # selects the reviewed runtime before importing tweval
+from portable import fetch
 from tweval import contract, env
 
 HERE = Path(__file__).resolve().parent
@@ -248,7 +250,25 @@ def native_check(path):
     return minimum
 
 
-def runtime(node, pi):
+def runtime(pi):
+    # Hash the complete official archive before extracting or running any member.
+    with tarfile.open(fetch.checked(fetch.MAC_NODE)) as archive:
+        package = fetch.MAC_NODE["filename"].removesuffix(".tar.xz")
+        member = archive.getmember(package + "/bin/node")
+        if not member.isfile() or member.size > 250 * 1024 * 1024:
+            raise ValueError("Unexpected Node binary.")
+        if archive.extractfile(package + "/LICENSE").read() != bundle.read(
+            HERE, "notices/Node-LICENSE.txt"
+        ):
+            raise ValueError("Review the new Node license.")
+        with tempfile.TemporaryDirectory() as tmp:
+            node = Path(tmp) / "node"
+            node.write_bytes(archive.extractfile(member).read())
+            node.chmod(0o700)
+            return collect_runtime(node, pi)
+
+
+def collect_runtime(node, pi):
     if (platform.system(), platform.machine(), platform.python_version()) != (
         "Darwin",
         "arm64",
@@ -289,6 +309,7 @@ def runtime(node, pi):
         "pi": env.PI_VERSION,
         "pythonBuild": (Path(sys.base_prefix) / "BUILD").read_text().strip(),
         "wheels": {name: pkg.version for name, pkg in packages.items()},
+        "nodeArchive": fetch.MAC_NODE,
         "nodeSha256": sha(files["engine/node"]),
         "pythonSha256": sha(files["engine/python/bin/python3.13"]),
         "engineSha256": sha(encoded({k: sha(v) for k, v in files.items() if k != "engine/pi-cli"})),
@@ -361,13 +382,12 @@ def write_archive(target, files):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--node", type=Path, required=True)
     parser.add_argument("--pi-root", type=Path, required=True)
     parser.add_argument(
         "--record-lock", action="store_true", help="record reviewed binary and wheel inputs only"
     )
     args = parser.parse_args()
-    files, lock = runtime(args.node, args.pi_root)
+    files, lock = runtime(args.pi_root)
     validate(files)
     if args.record_lock:
         LOCK.write_bytes(encoded(lock))

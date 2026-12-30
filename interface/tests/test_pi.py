@@ -137,6 +137,35 @@ class FakePipe:
 
 
 class RPCTest(unittest.IsolatedAsyncioTestCase):
+    async def test_output_limit_keeps_partial_answer_but_reports_failure(self):
+        pipe = FakePipe(
+            [
+                {
+                    "type": "response",
+                    "id": "1",
+                    "success": True,
+                    "data": {"disposition": "started"},
+                },
+                {
+                    "type": "message_end",
+                    "message": {
+                        "role": "assistant",
+                        "stopReason": "length",
+                        "content": [{"type": "text", "text": "The first item is"}],
+                    },
+                },
+                {"type": "agent_settled", "aborted": False},
+            ]
+        )
+        events = []
+
+        async def emit(event):
+            events.append(event)
+
+        with self.assertRaisesRegex(Problem, "Incomplete response"):
+            await RPC(pipe).prompt("List my tasks", emit)
+        self.assertEqual(events, [{"type": "answer", "text": "The first item is"}])
+
     async def test_provider_failure_shows_only_a_safe_category(self):
         for description, category in (
             ("401: ", "authentication"),

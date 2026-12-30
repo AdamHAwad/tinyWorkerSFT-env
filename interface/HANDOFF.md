@@ -1,5 +1,7 @@
 # Download tinyWorker
 
+**Mac downloads are experimental.** The packages ran after local extraction. Apple's static assessment rejected the unsigned launcher and bundled Python on the build Mac. An internet download can trigger Gatekeeper and prevent launch. The app is not notarized. Leave security controls enabled. If blocked, use an approved build or the developer instructions on a prepared machine.
+
 Each release has six self-contained packages. Choose one for the computer that will run the app. [Browse every version on GitHub](https://github.com/AdamHAwad/tinyWorkerSFT-env/releases). The links below go to the latest release. The GitHub source archives require a development setup.
 
 | Computer | Download | Offline check after extraction | Verification |

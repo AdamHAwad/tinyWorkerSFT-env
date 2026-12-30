@@ -55,7 +55,7 @@ async def listening(profile, client_path=None, port=0, *, transport=None):
 
 async def serve(profile, client_path, port, *, open_browser=None):
     async with listening(profile, client_path, port) as (url, task):
-        if open_browser and open_browser(url):
+        if open_browser and await asyncio.to_thread(open_browser, url):
             print("tinyWorker is running. Keep this window open. Press Ctrl+C to stop.", flush=True)
         else:
             print(f"Open privately in your browser\n{url}\nCtrl+C to stop.", flush=True)

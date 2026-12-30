@@ -6,6 +6,8 @@ Ask a model to do a task, see which Workspace tools it used and judge the result
 
 ## Start in a minute
 
+**Mac downloads are experimental.** Local copies ran on Apple silicon and under Rosetta. Gatekeeper may block an internet download because the package is not notarized. Keep security controls enabled.
+
 1. Choose the archive for your operating system and processor under **Assets**. Extract it completely to a new folder. The GitHub source archives are for development.
 2. Open **Start.command** on macOS or **Start.cmd** on Windows. On Linux run `./start.sh` from the extracted folder. Keep the terminal open until you are finished. Ctrl+C stops the app. If the system blocks a launch, check the [platform guide](HANDOFF.md). Leave security controls in place.
 3. Try **List my tasks** with **Scripted sample**. This local test needs no key. The sample understands only the three example actions.

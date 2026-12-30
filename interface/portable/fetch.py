@@ -13,6 +13,11 @@ from urllib.parse import urlsplit
 HERE = Path(__file__).resolve().parent
 CACHE = HERE.parent / "dist/build-cache/artifacts"
 TARGETS = json.loads((HERE / "targets.lock.json").read_bytes())
+MAC_NODE = {
+    "filename": "node-v24.24.0-darwin-arm64.tar.xz",
+    "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-darwin-arm64.tar.xz",
+    "sha256": "b44dda7ea8b483f634fc68905757ce3f75f20a52467d748a12dfc364eb605960",
+}
 HOSTS = {
     "www.python.org",
     "nodejs.org",
@@ -76,11 +81,14 @@ def fetch(item):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--approved", action="store_true", required=True)
-    parser.add_argument("target", choices=sorted(TARGETS), nargs="+")
+    parser.add_argument("target", choices=[*sorted(TARGETS), "macos-arm64"], nargs="+")
     args = parser.parse_args()
     CACHE.mkdir(parents=True, exist_ok=True)
     artifacts = {}
     for target in args.target:
+        if target == "macos-arm64":
+            artifacts[MAC_NODE["filename"]] = MAC_NODE
+            continue
         record = TARGETS[target]
         for item in (record["python"], record["node"], *record["wheels"].values()):
             if artifacts.setdefault(item["filename"], item) != item:

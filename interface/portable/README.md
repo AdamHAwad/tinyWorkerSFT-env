@@ -1,5 +1,7 @@
 # tinyWorker for Apple Silicon Macs
 
+**Experimental Mac package.** Local extractions passed on Apple silicon. This package is not notarized. macOS may block a browser download, including the launcher and bundled runtimes. If blocked, leave security controls on and use an approved build.
+
 Extract the **whole zip**, then double-click **Start.command**. Keep its Terminal window open while you use chat. The app opens your default browser. Press Ctrl+C in that terminal to stop. No Python, Node, Pi, npm, package install, developer tools or project checkout are needed on the recipient's Mac.
 
 You can give a local agent this request.

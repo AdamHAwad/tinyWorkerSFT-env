@@ -1,14 +1,19 @@
 """Behavioral checks of the portable runtime from synthetic inputs only."""
 
+import asyncio
 import json
 import subprocess
 import sys
 import sysconfig
 import tempfile
+import threading
 import unittest
+from contextlib import asynccontextmanager
 from pathlib import Path
+from unittest.mock import patch
 
 import bundle
+import run
 from portable import intel
 from workbench.pi import Profile, stage_auth, windows_environment
 
@@ -60,6 +65,25 @@ async def main():
         print(json.dumps(evidence,sort_keys=True))
 asyncio.run(main())
 """
+
+
+class BrowserLaunchTest(unittest.IsolatedAsyncioTestCase):
+    async def test_slow_opener_can_wait_for_running_server(self):
+        @asynccontextmanager
+        async def local(*args):
+            yield "local-example", asyncio.create_task(asyncio.sleep(0))
+
+        loop = asyncio.get_running_loop()
+        responded = threading.Event()
+
+        def open_browser(url):
+            self.assertEqual(url, "local-example")
+            loop.call_soon_threadsafe(responded.set)
+            self.assertTrue(responded.wait(2), "Browser launch blocked the event loop")
+            return True
+
+        with patch.object(run, "listening", local), patch("builtins.print"):
+            await run.serve(None, None, 0, open_browser=open_browser)
 
 
 class PortableTest(unittest.TestCase):

@@ -377,6 +377,12 @@ class RPC:
                     if block.get("type") == "text"
                 )
                 await emit({"type": "answer", "text": "" if failure else text})
+                if item.get("stopReason") == "length":
+                    # Keep the partial answer visible, but never count the turn as completed.
+                    failure = (
+                        "Incomplete response. The model reached its output limit. "
+                        "Check for any completed actions before trying again."
+                    )
                 finished = bool(text) and not failure
             elif kind in ("tool_execution_start", "tool_execution_end"):
                 if kind == "tool_execution_start":

@@ -206,7 +206,11 @@ def handoff(target):
         loader = {"Start.cmd": (HERE / "Start.cmd").read_text().replace("\n", "\r\n").encode()}
     elif mac:
         name = "Intel Mac"
-        steps = "Extract the **whole zip** with Archive Utility. Double-click **Start.command**."
+        steps = (
+            "**Experimental Mac package.** This package is not notarized. macOS may block a browser "
+            "download, including the launcher and bundled runtimes. Leave security controls on. "
+            "Extract the **whole zip** with Archive Utility. Double-click **Start.command**."
+        )
         support = (
             "This is an x86_64 build targeting macOS 13.5 or newer. It uses a smaller in-process mock "
             "transport for Intel with the shared handlers, schemas and validation rules. "

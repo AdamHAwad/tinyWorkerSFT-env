@@ -75,22 +75,23 @@ The second browser test inspects the loopback redirect without following it, con
 
 ## Build for an independent participant
 
-The Apple Silicon handoff is `dist/tinyworker-macos-arm64.zip`. The original `dist/tinyworker.zip` path points to the same runnable archive. Extract the whole folder with Archive Utility and open Start.command. The package includes its own guide and a startup recipe for the recipient's agent. The default Pi starts clean, even when a named app profile already exists. Named profiles live outside the extracted folder.
+The Apple Silicon handoff is `dist/tinyworker-macos-arm64.zip`. Extract the whole folder with Archive Utility and open Start.command. The package includes its own guide and a startup recipe for the recipient's agent. The default Pi starts clean, even when a named app profile already exists. Named profiles live outside the extracted folder.
 
 ### Rebuild on an Apple Silicon Mac
 
-The build uses existing files only. Supply the path to an already available standalone Node 24.24.0 binary and the root of Pi 1.7.0's npm package. The tested local Node binary is the standalone dependency from the Codex runtime cache, signed by OpenAI. No other contents of that cache are used. CPython 3.13.14 comes from the uv-managed standalone distribution. Python wheels come from the prepared environment. The builder checks wheel RECORD hashes and Mach-O library paths, rewrites the CPython build prefix for relocation and matches the aggregate runtime digest against `portable/engine.lock.json`.
+The build uses existing files only. Supply the root of Pi 1.7.0's npm package and cache the official Apple Silicon Node 24.24.0 archive. The archive URL and SHA-256 are pinned in `portable/fetch.py` and `portable/engine.lock.json`. The builder verifies the archive against the [Node release checksums](https://nodejs.org/dist/v24.24.0/SHASUMS256.txt) and matches its license to the bundled notice before using the executable. CPython 3.13.14 comes from the uv-managed standalone distribution. Python wheels come from the prepared environment. The builder checks wheel RECORD hashes and Mach-O library paths, rewrites the CPython build prefix for relocation and matches the aggregate runtime digest against `portable/engine.lock.json`.
 
 ```sh
-node_bin="/path/to/verified/node"
+# Only if the pinned Node archive is missing and downloading it is authorized
+../.venv/bin/python -I -B portable/fetch.py --approved macos-arm64
 pi_root="/opt/homebrew/lib/node_modules/@earendil-works/pi-coding-agent"
-../.venv/bin/python -I -B portable/build.py --node "$node_bin" --pi-root "$pi_root"
+../.venv/bin/python -I -B portable/build.py --pi-root "$pi_root"
 ../.venv/bin/python -I -B tests/portable_mac.py
 ```
 
-The last command uses the browser-test variables above. The Python tests and browser driver are owner tools. They are absent from the participant archive. The release check extracts with ditto, relocates to a path with spaces and Unicode and denies the server and its children access to the checkout, home, Homebrew, non-loopback connections and package writes. It runs the actual launcher, checks profile isolation and corrupted-file rejection, then exercises both browser flows. The second flow injects the fake HTTP peers from a separate harness using the bundled interpreter and Pi. Finder opening and first-run OS security dialogs were not exercised.
+The last command uses the browser-test variables above. The Python tests and browser driver are owner tools. They are absent from the participant archive. The release check extracts with ditto, relocates to a path with spaces and Unicode and denies the server and its children access to the checkout, home, Homebrew, non-loopback connections and package writes. It runs the actual launcher, checks profile isolation and corrupted-file rejection, then exercises both browser flows. The second flow injects the fake HTTP peers from a separate harness using the bundled interpreter and Pi. The check uses a local archive and does not reproduce browser quarantine. Apple's static assessment rejected the launcher and embedded Python. Until the package can be signed and notarized, the Mac release is experimental.
 
-The tested OS was macOS 26.4.1 on arm64. The highest declared native deployment target is 13.5. That does not establish compatibility across all earlier Macs. The package has no Apple notarization. Privately built artifacts are ignored by Git. Verify the accompanying SHA-256 value before use. The package contains the [Node license](https://raw.githubusercontent.com/nodejs/node/v24.24.0/LICENSE), [Pi license](https://raw.githubusercontent.com/earendil-works/pi/v1.7.0/LICENSE), dependency notices and Python license files. Review provenance, redistribution requirements and signing before any separate distribution decision.
+The tested OS was macOS 26.4.1 on arm64. The highest declared native deployment target is 13.5. That does not establish compatibility across all earlier Macs. Generated archives are ignored by Git. Verify the accompanying SHA-256 value before use. The package contains the [Node license](https://raw.githubusercontent.com/nodejs/node/v24.24.0/LICENSE), [Pi license](https://raw.githubusercontent.com/earendil-works/pi/v1.7.0/LICENSE), dependency notices and Python license files. Review provenance, redistribution requirements and signing before each release.
 
 For a planned runtime upgrade, examine the relevant source and dependency changes before recording a fresh engine lock with `--record-lock`. This writes only the input lock. Build and rerun the checks separately.
 
