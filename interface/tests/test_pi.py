@@ -19,6 +19,30 @@ from workbench.pi import RPC, Profile, child_environment
 
 
 class ProfileTest(unittest.IsolatedAsyncioTestCase):
+    async def test_slow_start_can_retry_without_leaving_a_process(self):
+        class Stalled:
+            returncode = None
+            reaped = False
+
+            async def communicate(self):
+                await asyncio.Event().wait()
+
+            def kill(self):
+                self.returncode = -1
+
+            async def wait(self):
+                self.reaped = True
+
+        child = Stalled()
+        with (
+            patch("workbench.pi.STARTUP_TIMEOUT", 0.01),
+            patch("asyncio.create_subprocess_exec", return_value=child),
+            self.assertRaisesRegex(Problem, "Refresh models"),
+        ):
+            await Profile(None).check_version()
+        self.assertEqual(child.returncode, -1)
+        self.assertTrue(child.reaped)
+
     async def test_existing_provider_variable_reaches_only_the_local_fixture(self):
         """Exercise Pi's native provider code and a rejection without a real account."""
         seen = []

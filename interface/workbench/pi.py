@@ -19,6 +19,8 @@ from .common import SAMPLE, Emit, Model, Problem
 # Pi may include full model objects, credentials in headers, tool results and
 # provider failures in RPC records. Only the projections below leave this file.
 MAX_RECORD = 32 * 1024 * 1024
+# First execution can include OS validation and Rosetta translation of bundled Node.
+STARTUP_TIMEOUT = 60
 MODEL_TIMEOUT = 25
 # Pi appends different protocol paths for the two bundled OpenRouter adapters.
 # Pin each complete base URL to its adapter before any prompt can be sent.
@@ -269,10 +271,15 @@ class Profile:
                 stderr=asyncio.subprocess.DEVNULL,
             )
             try:
-                output, _ = await asyncio.wait_for(proc.communicate(), MODEL_TIMEOUT)
+                output, _ = await asyncio.wait_for(proc.communicate(), STARTUP_TIMEOUT)
+            except TimeoutError:
+                raise Problem(
+                    "Pi took too long to start. Open the model picker and choose Refresh models."
+                ) from None
             finally:
                 if proc.returncode is None:
-                    proc.kill()
+                    with suppress(ProcessLookupError):
+                        proc.kill()
                     await proc.wait()
             if output.decode(errors="ignore").strip() != env.PI_VERSION:
                 raise Problem(f"This app requires the project Pi version {env.PI_VERSION}.")

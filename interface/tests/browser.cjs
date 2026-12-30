@@ -50,7 +50,8 @@ async function main() {
     const click = s => page.locator(s).click();
     const wait = s => page.locator(s).waitFor({state:"visible"});
     await page.goto(url);
-    await page.waitForFunction(() => !document.querySelector("#prompt").disabled);
+    await page.waitForFunction(() => !document.querySelector("#prompt").disabled ||
+      Boolean(document.querySelector("#notice").innerText), null, { timeout: 90000 });
     assert.equal(await page.locator("#notice").innerText(), "");
     assert.equal(new URL(page.url()).hash, "");
     if (fakeGoogle) {

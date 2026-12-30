@@ -108,7 +108,7 @@ def check(tmp):
             cwd=work,
             text=True,
             capture_output=True,
-            timeout=90,
+            timeout=120,
             check=False,
         )
         if (p.returncode == 0) != good:
@@ -143,7 +143,7 @@ def check(tmp):
             env=variables,
             cwd=work,
             check=True,
-            timeout=90,
+            timeout=150,
         )
 
 
