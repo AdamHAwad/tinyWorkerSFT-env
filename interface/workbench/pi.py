@@ -20,7 +20,12 @@ from .common import SAMPLE, Emit, Model, Problem
 # provider failures in RPC records. Only the projections below leave this file.
 MAX_RECORD = 32 * 1024 * 1024
 MODEL_TIMEOUT = 25
-OPENROUTER_ENDPOINT = "https://openrouter.ai/api/v1"
+# Pi appends different protocol paths for the two bundled OpenRouter adapters.
+# Pin each complete base URL to its adapter before any prompt can be sent.
+OPENROUTER_ROUTES = (
+    ("openai-completions", "https://openrouter.ai/api/v1"),
+    ("anthropic-messages", "https://openrouter.ai/api"),
+)
 FAILED_TURN = "Pi could not finish. Check the provider, context limit and tool support."
 
 
@@ -332,7 +337,7 @@ class RPC:
             current = state.get("model") or {}
             if self.router_session and (
                 current.get("provider") != "openrouter"
-                or current.get("baseUrl") != OPENROUTER_ENDPOINT
+                or (current.get("api"), current.get("baseUrl")) not in OPENROUTER_ROUTES
             ):
                 raise Problem("Pi did not select the expected OpenRouter endpoint.")
             if (current.get("provider"), current.get("id")) != (

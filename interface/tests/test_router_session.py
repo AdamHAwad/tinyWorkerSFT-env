@@ -62,9 +62,29 @@ class RouterSessionTest(SocketCase):
             self.assertIsNone(next(iter(self.app.state.sessions)).profile.router_key)
         await self.use_key()
         async with next(iter(self.app.state.sessions)).profile.process(model=MODEL) as rpc:
-            with patch.object(pi, "OPENROUTER_ENDPOINT", "https://unexpected.invalid"):
+            state = await rpc.query("get_state")
+            state["model"]["baseUrl"] = "https://openrouter.ai.unexpected.invalid/api/v1"
+            with patch.object(rpc, "query", return_value=state):
                 with self.assertRaisesRegex(Problem, "endpoint"):
                     await rpc.verify(MODEL)
+
+    async def test_bundled_openrouter_adapters_and_exact_routes(self):
+        await self.use_key()
+        profile = next(iter(self.app.state.sessions)).profile
+        async with profile.process() as rpc:
+            catalog = (await rpc.query("get_available_models"))["models"]
+        routes = {(m["api"], m["baseUrl"]) for m in catalog if m["provider"] == "openrouter"}
+        self.assertEqual(routes, set(pi.OPENROUTER_ROUTES))
+        claude = Model("openrouter", "anthropic/claude-sonnet-4.6")
+        async with profile.process(model=claude) as rpc:
+            await rpc.verify(claude)
+            state = await rpc.query("get_state")
+            self.assertEqual(state["model"]["api"], "anthropic-messages")
+            for wrong in ("https://openrouter.ai/api/v1", "https://unexpected.invalid/api"):
+                state["model"]["baseUrl"] = wrong
+                with patch.object(rpc, "query", return_value=state):
+                    with self.assertRaisesRegex(Problem, "endpoint"):
+                        await rpc.verify(claude)
 
     async def test_openrouter_tool_loop_with_fake_endpoint_and_forget(self):
         requests = []
@@ -96,7 +116,7 @@ class RouterSessionTest(SocketCase):
                 return await original(*args, **options)
 
             with (
-                patch.object(pi, "OPENROUTER_ENDPOINT", loopback),
+                patch.object(pi, "OPENROUTER_ROUTES", (("openai-completions", loopback),)),
                 patch.object(asyncio, "create_subprocess_exec", child),
             ):
                 await self.use_key()

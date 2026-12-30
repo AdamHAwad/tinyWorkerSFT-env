@@ -34,6 +34,7 @@ NATIVE = {
 WINDOWS_BINDINGS = {
     "win32/" + name + ".pyd"
     for name in (
+        "_win32sysloader",  # Imported by pywintypes in embedded (non-frozen) CPython.
         "win32api",
         "win32console",
         "win32event",

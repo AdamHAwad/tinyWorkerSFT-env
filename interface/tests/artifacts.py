@@ -144,6 +144,14 @@ def verify(target):
             "engine/python/python313.zip",
             "engine/python/python313._pth",
             "engine/packages/tzdata/zoneinfo/America/New_York",
+            # MCP imports pywintypes on startup. Embedded CPython requires its
+            # Python-level loader even though it is absent from DLL import tables.
+            "engine/packages/win32/lib/pywintypes.py",
+            "engine/packages/win32/_win32sysloader.pyd",
+            "engine/packages/pywin32_system32/pywintypes313.dll",
+            "engine/packages/win32/win32api.pyd",
+            "engine/packages/win32/lib/win32con.py",
+            "engine/packages/win32/win32job.pyd",
         }
     manifest = None
     metadata = {}
@@ -220,6 +228,7 @@ def verify(target):
         for name in (launcher, "engine/python/bin/python3.13", "engine/node"):
             assert permissions[name] & 0o111
     if win:
+        assert "engine/packages/win32/_win32sysloader.pyd" in native
         missing = imports - installed
         print(
             target,
